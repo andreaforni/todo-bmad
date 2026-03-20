@@ -385,6 +385,7 @@ Claude Sonnet 4.6
 - Prisma audit warnings: 9 vulnerabilities in `@prisma/dev` (internal Prisma tooling only, not application runtime); `npm audit fix --force` would downgrade to prisma@6.19.2 from 7.5.0 — skipped to avoid breaking changes.
 - Prisma 7.x init creates `prisma.config.ts` and `.env` alongside `prisma/schema.prisma` (new in v7 vs v6).
 - AC #1 (docker-compose up) confirmed correct config; requires Docker to be running to fully execute.
+- Code review fix pass (2026-03-20): added `dotenv` devDependency (prisma.config.ts import), installed `@testing-library/jest-dom` + wired into setup.ts, added `"test": "vitest"` script to frontend/package.json, corrected `"main"` field in backend/package.json to `dist/server.js`, removed deprecated `version: '3.9'` from docker-compose.yml, updated `<title>` in index.html to `todo-app`, added `TEST_DATABASE_URL` to .env.example, added PORT validation in server.ts, fixed vite.config.ts to import `defineConfig` from `vitest/config` (vitest v4 pattern, resolves TS2769 build error).
 
 ### Completion Notes List
 
@@ -444,3 +445,4 @@ Claude Sonnet 4.6
 ## Change Log
 
 - 2026-03-20: Monorepo scaffold implemented — frontend (Vite + React + TS + Tailwind v3), backend (Fastify + Prisma + TypeScript), Docker Compose for PostgreSQL, and all root-level project files created.
+- 2026-03-20: Code review patch fixes applied — dotenv dep added, jest-dom wired, frontend test script added, backend main field corrected, docker-compose version key removed, index.html title fixed, TEST_DATABASE_URL added to .env.example, PORT validation hardened, vite.config.ts updated to vitest/config import pattern (fixes TS build error).
