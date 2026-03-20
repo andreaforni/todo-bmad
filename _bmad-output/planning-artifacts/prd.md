@@ -143,8 +143,8 @@ She remembers something she needs to add. She taps the input field, types a shor
 
 These constraints are architectural and not directly user-visible, but are listed here as they shape the data model and API contract:
 
-- **FR13:** The system associates all todo items with a default user account, ensuring the data model supports future multi-user authentication without schema changes
-- **FR14:** Todo creation time (`created_at`) is recorded at the moment of creation and is immutable — it is never modified after the todo is created
+- **FR13:** The system supports adding user authentication in a future release without requiring changes to the todo data storage structure
+- **FR14:** Each todo item records an immutable creation timestamp at the moment it is created — the creation time is never modified after initial storage
 
 > These constraints are elaborated in [MVP Feature Set — Data Architecture](#mvp-feature-set-phase-1).
 
@@ -224,7 +224,7 @@ These constraints are architectural and not directly user-visible, but are liste
 
 ### Task Display & Status
 
-- **FR7:** The system displays active and completed todo items with a visual distinction — completed items are shown with strikethrough text and visually de-emphasised (e.g., reduced opacity) relative to active items
+- **FR7:** The system displays active and completed todo items with a clear visual distinction — completed items are immediately distinguishable from active items at a glance without relying on colour alone
 - **FR8:** The system displays a todo item's creation time as metadata, enabling users to recall when a task was added
 - **FR9:** The system presents an empty state when no todo items exist, with a prompt to add the first task
 - **FR10:** The system displays a loading state while the initial todo list is being fetched
@@ -263,7 +263,7 @@ These constraints are architectural and not directly user-visible, but are liste
 - UI interactions (add, edit, complete, delete) complete with visual feedback in under 200ms
 - API responses return in under 500ms for a single active user under standard load (no concurrent users in v1)
 - Initial page load with full todo list visible in under 1 second on a standard broadband connection
-- Subsequent interactions use optimistic UI updates — no waiting for API confirmation before reflecting user action in the UI
+- Subsequent user actions (add, edit, complete, delete) reflect visually in under 200ms regardless of API response time
 
 ### Security
 
@@ -275,9 +275,9 @@ These constraints are architectural and not directly user-visible, but are liste
 
 ### Scalability
 
-- v1 is designed for single-user personal use with no concurrent user requirements
-- Data model and API design must not preclude multi-user support — the default user pattern ensures schema readiness for future user accounts
-- Backend architecture should support moving to a scalable hosting environment when transitioning to public release (Phase 3) — adding authentication must not require changes to the todo data model or existing API contract
+- The system must function correctly for a single active user with up to 500 todo items without performance degradation beyond stated targets
+- Data model and API design must not preclude multi-user support — adding user authentication in a future release must not require changes to the todo data structure or existing API contract
+- Backend architecture must support deployment to a horizontally scalable hosting environment without architectural rework when transitioning to public release (Phase 3)
 
 ### Accessibility
 
@@ -290,6 +290,6 @@ These constraints are architectural and not directly user-visible, but are liste
 
 ### Reliability
 
-- Todo data must persist durably — no data loss on page refresh, tab close, or browser restart
+- Todo data must persist durably — zero data loss across page refresh, tab close, and browser restart as verified by retrieving all previously created items after each event
 - Failed API operations must not corrupt or discard existing client-side data
 - The application must remain usable (read-only at minimum) when the API is temporarily unavailable — existing loaded todos remain visible with a clear error message

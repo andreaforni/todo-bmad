@@ -29,11 +29,386 @@ overallStatus: Warning
 
 ## Input Documents
 
-- **PRD:** `_bmad-output/planning-artifacts/prd.md` ✓
-- **Product Brief:** (none found)
-- **Research:** (none found)
-- **Additional References:** (none)
-- **Source Vision:** user-provided-product-vision (inline) ✓
+- PRD: `_bmad-output/planning-artifacts/prd.md` ✓
+- Product Vision: user-provided inline (referenced in PRD frontmatter) ✓
+
+## Validation Findings
+
+## Format Detection
+
+**PRD Structure (Level 2 Headers):**
+1. Executive Summary
+2. Success Criteria
+3. User Journeys
+4. Web Application Specific Requirements
+5. Project Scoping & Phased Development
+6. Functional Requirements
+7. Non-Functional Requirements
+
+**BMAD Core Sections Present:**
+- Executive Summary: ✅ Present
+- Success Criteria: ✅ Present
+- Product Scope: ✅ Present (as "Project Scoping & Phased Development")
+- User Journeys: ✅ Present
+- Functional Requirements: ✅ Present
+- Non-Functional Requirements: ✅ Present
+
+**Format Classification:** BMAD Standard
+**Core Sections Present:** 6/6
+
+## Information Density Validation
+
+**Anti-Pattern Violations:**
+
+**Conversational Filler:** 0 occurrences
+
+**Wordy Phrases:** 0 occurrences
+
+**Redundant Phrases:** 0 occurrences
+
+**Total Violations:** 0
+
+**Severity Assessment:** Pass
+
+**Recommendation:** PRD demonstrates excellent information density with zero violations. Requirements are direct, concise, and free of filler. User journey sections use narrative prose appropriately for storytelling without degrading density.
+
+## Product Brief Coverage
+
+**Status:** N/A — No Product Brief was provided as input
+
+## Measurability Validation
+
+### Functional Requirements
+
+**Total FRs Analyzed:** 25 (FR1–FR12, FR13–FR14, FR15–FR27)
+
+**Format Violations:** 0 — All FRs follow acceptable actor + capability patterns ("User can..." or "The system...")
+
+**Subjective Adjectives Found:** 0
+
+**Vague Quantifiers Found:** 0
+
+**Implementation Leakage:** 3 (minor/informational)
+- FR7: Specifies visual implementation ("strikethrough text", "reduced opacity") — prescribes UX rather than stating capability
+- FR13: References data model detail ("default user account", "schema changes") — noted as Data Architecture Constraint in PRD
+- FR14: References data model detail ("`created_at`", "immutable") — noted as Data Architecture Constraint in PRD
+
+**FR Violations Total:** 3 (all minor — implementation leakage in FRs marked as data architecture constraints)
+
+### Non-Functional Requirements
+
+**Total NFRs Analyzed:** 17 (Performance: 4, Security: 5, Scalability: 3, Accessibility: 6, Reliability: 3)
+
+**Missing Metrics:** 3
+- Scalability: "v1 is designed for single-user personal use" — scope statement, not testable NFR
+- Scalability: "Data model and API design must not preclude multi-user support" — architectural constraint lacking measurable criteria
+- Scalability: "Backend architecture should support moving to a scalable hosting environment" — vague, uses "should", no metric
+
+**Incomplete Template:** 1
+- Performance: "Subsequent interactions use optimistic UI updates" — this is an implementation approach, not a quality attribute. Should be restated as a measurable performance criterion.
+
+**Missing Context:** 1
+- Reliability: "Todo data must persist durably" — lacks specific measurement method (duplicates FR12 without adding measurable criteria)
+
+**NFR Violations Total:** 5
+
+### Overall Assessment
+
+**Total Requirements:** 42 (25 FRs + 17 NFRs)
+**Total Violations:** 8 (3 FR + 5 NFR)
+
+**Severity:** Warning
+
+**Recommendation:** Some NFRs need refinement for measurability. The Scalability section contains architectural constraints rather than measurable quality attributes — consider restating as testable criteria or moving to an Architecture Constraints section. The "optimistic UI" NFR should be restated as a measurable performance outcome. FR implementation leakage is minor and self-acknowledged in the PRD's Data Architecture Constraints subsection.
+
+## Traceability Validation
+
+### Chain Validation
+
+**Executive Summary → Success Criteria:** Intact
+Vision of speed, reliability, zero-friction maps directly to User Success (60s CRUD, invisible UX), Technical Success (<200ms UI, persistence), and Business Success (daily-use tool, portfolio artifact).
+
+**Success Criteria → User Journeys:** Intact
+- 60s CRUD / zero onboarding → Journey 1 (Task Capture)
+- Data persistence across sessions → Journey 2 (Trust Test)
+- Mobile functionality → Journey 3 (Mobile Commute)
+- Performance targets → All journeys reference speed and immediacy
+
+**User Journeys → Functional Requirements:** Intact
+- Journey 1 (Task Capture) → FR1–7, FR10–11, FR15
+- Journey 2 (Trust & Error Recovery) → FR12, FR16–19
+- Journey 3 (Mobile Commute) → FR1, FR3, FR6, FR21–22
+
+**Scope → FR Alignment:** Intact
+All MVP must-have capabilities have corresponding FRs. No in-scope items are unsupported.
+
+### Orphan Elements
+
+**Orphan Functional Requirements:** 0
+All FRs are traceable. FRs with indirect traceability (through business objectives or web standards rather than specific user journeys): FR8 (creation time), FR9 (empty state), FR11 (ordering), FR20 (unsupported browser), FR23–27 (accessibility). These trace to quality standards and "Web Application Specific Requirements" section — not truly orphaned.
+
+**Unsupported Success Criteria:** 0
+All success criteria are supported by at least one user journey.
+
+**User Journeys Without FRs:** 0
+All three journeys have comprehensive FR coverage.
+
+### Traceability Summary
+
+| Chain | Status |
+|---|---|
+| Executive Summary → Success Criteria | ✅ Intact |
+| Success Criteria → User Journeys | ✅ Intact |
+| User Journeys → Functional Requirements | ✅ Intact |
+| Scope → FR Alignment | ✅ Intact |
+
+**Total Traceability Issues:** 0
+
+**Severity:** Pass
+
+**Recommendation:** Traceability chain is intact — all requirements trace to user needs or business objectives. The PRD demonstrates strong end-to-end traceability from vision through success criteria, user journeys, and functional requirements.
+
+## Implementation Leakage Validation
+
+### Leakage by Category
+
+**Frontend Frameworks:** 0 violations
+**Backend Frameworks:** 0 violations
+**Databases:** 0 violations
+**Cloud Platforms:** 0 violations
+**Infrastructure:** 0 violations
+**Libraries:** 0 violations
+
+**Other Implementation Details:** 5 violations
+- FR7: Specifies visual treatment ("strikethrough text", "reduced opacity") — prescribes HOW to display rather than WHAT distinction is needed
+- FR13: References data model detail ("default user account", "data model", "schema changes") — self-acknowledged as Data Architecture Constraint
+- FR14: Specifies column name ("`created_at`") and immutability rule — self-acknowledged as Data Architecture Constraint
+- NFR Performance: "optimistic UI updates" — prescribes implementation approach rather than measurable quality attribute
+- NFR Scalability: "default user pattern ensures schema readiness" — references implementation pattern
+
+### Summary
+
+**Total Implementation Leakage Violations:** 5
+
+**Severity:** Warning
+
+**Recommendation:** Some implementation leakage detected. FR13 and FR14 are self-acknowledged as data architecture constraints and are appropriately separated in the PRD. FR7's visual treatment details could be moved to a UX specification. NFR implementation terms ("optimistic UI", "default user pattern") should be restated as measurable quality attributes or moved to architecture documentation.
+
+**Note:** API, REST, JSON, HTTPS, SPA, ARIA, WCAG terms found elsewhere in the PRD are capability-relevant and correctly describe WHAT the system must support.
+
+## Domain Compliance Validation
+
+**Domain:** general
+**Complexity:** Low (general/standard)
+**Assessment:** N/A — No special domain compliance requirements
+
+**Note:** This PRD is for a standard general-purpose application without regulatory compliance requirements.
+
+## Project-Type Compliance Validation
+
+**Project Type:** web_app
+
+### Required Sections
+
+**browser_matrix:** Present — "Browser Matrix" under Web Application Specific Requirements
+**responsive_design:** Present — "Responsive Design" under Web Application Specific Requirements
+**performance_targets:** Present — Performance NFRs with specific targets (<200ms UI, <500ms API, <1s load)
+**seo_strategy:** Intentionally Excluded — PRD explicitly states "SEO not required for v1 — semantic HTML maintained for accessibility correctness only"
+**accessibility_level:** Present — FR23–27 + Accessibility NFRs specifying WCAG 2.1 AA
+
+### Excluded Sections (Should Not Be Present)
+
+**native_features:** Absent ✓
+**cli_commands:** Absent ✓
+
+### Compliance Summary
+
+**Required Sections:** 4/5 present + 1 intentionally excluded (documented)
+**Excluded Sections Present:** 0 (correct)
+**Compliance Score:** 100% (all requirements addressed — SEO exclusion is an explicit, documented scoping decision)
+
+**Severity:** Pass
+
+**Recommendation:** All required sections for web_app are present or explicitly addressed. The SEO exclusion is a deliberate v1 scoping decision that is documented in the PRD. No excluded sections are incorrectly present.
+
+## SMART Requirements Validation
+
+**Total Functional Requirements:** 27
+
+### Scoring Summary
+
+**All scores ≥ 3:** 100% (27/27)
+**All scores ≥ 4:** 85% (23/27)
+**Overall Average Score:** 4.75/5.0
+
+### Scoring Table
+
+| FR # | S | M | A | R | T | Avg | Flag |
+|------|---|---|---|---|---|-----|------|
+| FR1 | 5 | 4 | 5 | 5 | 5 | 4.8 | |
+| FR2 | 5 | 4 | 5 | 5 | 5 | 4.8 | |
+| FR3 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
+| FR4 | 5 | 5 | 5 | 5 | 4 | 4.8 | |
+| FR5 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
+| FR6 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
+| FR7 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
+| FR8 | 4 | 4 | 5 | 4 | 3 | 4.0 | |
+| FR9 | 5 | 5 | 5 | 4 | 3 | 4.4 | |
+| FR10 | 5 | 5 | 5 | 5 | 4 | 4.8 | |
+| FR11 | 5 | 5 | 5 | 4 | 3 | 4.4 | |
+| FR12 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
+| FR13 | 4 | 4 | 5 | 4 | 4 | 4.2 | |
+| FR14 | 5 | 5 | 5 | 4 | 4 | 4.6 | |
+| FR15 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
+| FR16 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
+| FR17 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
+| FR18 | 4 | 5 | 5 | 5 | 5 | 4.8 | |
+| FR19 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
+| FR20 | 5 | 5 | 5 | 4 | 3 | 4.4 | |
+| FR21 | 4 | 4 | 5 | 5 | 5 | 4.6 | |
+| FR22 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
+| FR23 | 5 | 5 | 5 | 5 | 4 | 4.8 | |
+| FR24 | 4 | 4 | 5 | 5 | 4 | 4.4 | |
+| FR25 | 5 | 5 | 5 | 5 | 4 | 4.8 | |
+| FR26 | 5 | 5 | 5 | 5 | 4 | 4.8 | |
+| FR27 | 5 | 5 | 5 | 5 | 4 | 4.8 | |
+
+**Legend:** S=Specific, M=Measurable, A=Attainable, R=Relevant, T=Traceable. 1=Poor, 3=Acceptable, 5=Excellent.
+
+### Notes on Lower-Scoring FRs
+
+No FRs scored below 3 in any category. Four FRs scored 3 on Traceability (indirect traceability through standards/business objectives rather than specific user journeys):
+- **FR8** (creation time display): Supports general utility; not traced to a specific journey
+- **FR9** (empty state): Edge case UX; implied by Journey 1 first use
+- **FR11** (ordering by creation time): Reasonable UX default; no journey specifies ordering
+- **FR20** (unsupported browser): Defensive UX from Web Application Requirements section
+
+These are acceptable — not every FR must trace to a user journey; some legitimately trace to platform requirements or quality standards.
+
+### Overall Assessment
+
+**Flagged FRs (any score < 3):** 0/27 = 0%
+
+**Severity:** Pass
+
+**Recommendation:** Functional Requirements demonstrate excellent SMART quality overall. Average score of 4.75/5.0 with zero flagged requirements. The four FRs with Traceability scores of 3 are standard platform/UX requirements that trace to business quality objectives rather than specific user journeys — no action needed.
+
+## Holistic Quality Assessment
+
+### Document Flow & Coherence
+
+**Assessment:** Excellent
+
+**Strengths:**
+- Exceptional user journeys — vivid, emotionally grounded personas (Andrea, Marco, Sofia) that bring requirements to life
+- Confident, decisive tone throughout — "radical simplicity is the product, not a limitation"
+- Natural flow from vision → metrics → stories → requirements
+- Clear phasing strategy (MVP/Growth/Vision) with explicit scope boundaries and risk mitigation
+- Unusually thorough error handling requirements (FR15–19)
+
+**Areas for Improvement:**
+- Data Architecture Constraints (FR13–14) embedded within FR section would be cleaner as a dedicated subsection or moved to an architecture constraints section
+- Some scope section content overlaps with FR section (e.g., MVP capabilities list mirrors FR list)
+
+### Dual Audience Effectiveness
+
+**For Humans:**
+- Executive-friendly: Excellent — vision and differentiator clear within 2 minutes
+- Developer clarity: Excellent — FRs are buildable, error handling requirements unusually thorough
+- Designer clarity: Excellent — journeys rich with emotional context, breakpoints specified, accessibility requirements detailed
+- Stakeholder decision-making: Excellent — measurable success criteria, clear scope, risks addressed
+
+**For LLMs:**
+- Machine-readable structure: Excellent — ## headers, numbered FRs, consistent formatting, frontmatter metadata
+- UX readiness: Excellent — journeys + visual FRs + responsive + accessibility = strong generation input
+- Architecture readiness: Excellent — data model constraints, API contract shape, performance targets, browser matrix
+- Epic/Story readiness: Excellent — FRs scoped for 1–3 stories each, well-numbered and categorized
+
+**Dual Audience Score:** 5/5
+
+### BMAD PRD Principles Compliance
+
+| Principle | Status | Notes |
+|-----------|--------|-------|
+| Information Density | Met | Zero filler violations |
+| Measurability | Partial | FRs excellent; some NFRs are architectural constraints, not measurable quality attributes |
+| Traceability | Met | All chains intact, zero orphans |
+| Domain Awareness | Met | General domain correctly identified; no compliance needs |
+| Zero Anti-Patterns | Met | No subjective adjectives, vague quantifiers, or filler |
+| Dual Audience | Met | Strong for both human and LLM consumption |
+| Markdown Format | Met | Clean structure, consistent headers, proper formatting |
+
+**Principles Met:** 6/7 (Measurability partial due to NFR issues)
+
+### Overall Quality Rating
+
+**Rating:** 4/5 - Good
+
+**Scale:**
+- 5/5 - Excellent: Exemplary, ready for production use
+- 4/5 - Good: Strong with minor improvements needed
+- 3/5 - Adequate: Acceptable but needs refinement
+- 2/5 - Needs Work: Significant gaps or issues
+- 1/5 - Problematic: Major flaws, needs substantial revision
+
+### Top 3 Improvements
+
+1. **Refine Scalability NFRs into measurable quality attributes**
+   The 3 Scalability NFRs are architectural constraints, not testable requirements. Either restate with measurable criteria (e.g., "The system shall support adding authentication without modifying the todo table schema") or move to a dedicated "Architecture Constraints" section.
+
+2. **Remove implementation details from FRs**
+   FR7’s visual treatment (strikethrough/opacity), FR13/14’s data model details, and Performance NFR’s "optimistic UI" should defer implementation specifics to architecture/UX specs. State the WHAT (visual distinction, future-readiness, sub-200ms perceived response) rather than HOW.
+
+3. **Add explicit FR-to-Journey traceability markers**
+   While all FRs are traceable, there are no explicit cross-references. Adding brief traces (e.g., "[Journey 1, 2]" after each FR) would strengthen the traceability chain for downstream LLM consumers generating epics and stories.
+
+### Summary
+
+**This PRD is:** A well-crafted, dense, and coherent product requirements document that effectively serves both human stakeholders and downstream LLM consumers, with minor improvements needed only in NFR measurability and implementation boundary discipline.
+
+## Completeness Validation
+
+### Template Completeness
+
+**Template Variables Found:** 0
+No template variables remaining ✓
+
+### Content Completeness by Section
+
+**Executive Summary:** Complete — vision, differentiator, problem statement, target users, product description
+**Success Criteria:** Complete — User, Business, Technical success + Measurable Outcomes with specific metrics
+**Product Scope:** Complete — MVP strategy, MVP feature set, Post-MVP phases (Growth/Vision), risk mitigation
+**User Journeys:** Complete — 3 journeys covering primary flows + Journey Requirements Summary table
+**Functional Requirements:** Complete — 27 FRs across 7 categories, all numbered and formatted
+**Non-Functional Requirements:** Complete — Performance, Security, Scalability, Accessibility, Reliability
+**Web Application Specific Requirements:** Complete — Browser matrix, responsive design, technical architecture, implementation considerations
+
+### Section-Specific Completeness
+
+**Success Criteria Measurability:** All measurable — every criterion has specific metrics (60s, 200ms, 500ms, 1s, zero data loss)
+**User Journeys Coverage:** Yes — primary user across 3 contexts (desktop capture, trust/error recovery, mobile commute)
+**FRs Cover MVP Scope:** Yes — all MVP must-have capabilities have corresponding FRs
+**NFRs Have Specific Criteria:** Some — 3 Scalability NFRs lack measurable criteria (flagged in Measurability Validation)
+
+### Frontmatter Completeness
+
+**stepsCompleted:** Present ✓
+**classification:** Present ✓ (domain: general, projectType: web_app, complexity: low, projectContext: greenfield)
+**inputDocuments:** Present ✓
+**workflowType:** Present ✓
+
+**Frontmatter Completeness:** 4/4
+
+### Completeness Summary
+
+**Overall Completeness:** 100% (7/7 sections complete)
+
+**Critical Gaps:** 0
+**Minor Gaps:** 1 — 3 Scalability NFRs are architectural constraints lacking measurable criteria (previously flagged)
+
+**Severity:** Pass
+
+**Recommendation:** PRD is complete with all required sections and content present. Zero template variables, full frontmatter, all sections populated with substantive content. The only minor gap (Scalability NFR measurability) was identified in earlier validation steps.
 
 ## Validation Findings
 
