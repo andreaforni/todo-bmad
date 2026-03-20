@@ -39,13 +39,6 @@ The application is a full-stack web app with a responsive frontend that works ac
 
 Radical simplicity is the product, not a limitation. Where competitors add features, todo-app removes friction. The quality bar is personal: this is built to be used daily by its creator, which means zero tolerance for slowness, confusion, or unnecessary steps. If a user can open the app, manage their tasks, and close it in seconds — without thinking about the tool itself — the product succeeds.
 
-## Project Classification
-
-- **Project Type:** Web Application (responsive SPA with backend API)
-- **Domain:** General / Personal Productivity
-- **Complexity:** Low — standard CRUD operations, no regulatory requirements, no novel technology
-- **Project Context:** Greenfield — new build, no existing system
-
 ## Success Criteria
 
 ### User Success
@@ -146,6 +139,15 @@ She remembers something she needs to add. She taps the input field, types a shor
 - Empty state (no tasks yet) handled gracefully with a clear prompt to add the first task
 - Loading state shown only on initial app load; subsequent interactions use optimistic UI
 
+### Data Architecture Constraints
+
+These constraints are architectural and not directly user-visible, but are listed here as they shape the data model and API contract:
+
+- **FR13:** The system associates all todo items with a default user account, ensuring the data model supports future multi-user authentication without schema changes
+- **FR14:** Todo creation time (`created_at`) is recorded at the moment of creation and is immutable — it is never modified after the todo is created
+
+> These constraints are elaborated in [MVP Feature Set — Data Architecture](#mvp-feature-set-phase-1).
+
 ## Project Scoping & Phased Development
 
 ### MVP Strategy & Philosophy
@@ -222,36 +224,34 @@ She remembers something she needs to add. She taps the input field, types a shor
 
 ### Task Display & Status
 
-- **FR7:** The system displays active and completed todo items with a clear visual distinction
-- **FR8:** The system displays a todo item's creation time as metadata
+- **FR7:** The system displays active and completed todo items with a visual distinction — completed items are shown with strikethrough text and visually de-emphasised (e.g., reduced opacity) relative to active items
+- **FR8:** The system displays a todo item's creation time as metadata, enabling users to recall when a task was added
 - **FR9:** The system presents an empty state when no todo items exist, with a prompt to add the first task
 - **FR10:** The system displays a loading state while the initial todo list is being fetched
-- **FR11:** Todo items are ordered consistently (by creation time, newest first or oldest first)
+- **FR11:** Todo items are ordered by creation time, newest first
 
 ### Data Persistence
 
-- **FR12:** The system persists all todo items server-side across browser sessions and page refreshes
-- **FR13:** The system associates all todo items with a default user account
-- **FR14:** Todo creation time (`created_at`) is recorded server-side at the moment of creation and is immutable
+- **FR12:** The system persists all todo items durably across browser sessions and page refreshes
 
 ### Error Handling & Feedback
 
-- **FR15:** The system provides immediate visual feedback when a user performs an action (add, edit, complete, delete)
-- **FR16:** When an API operation fails, the system displays a clear, human-readable error message that reassures the user and suggests retrying
+- **FR15:** The system provides visual feedback within 200ms when a user performs an action (add, edit, complete, delete)
+- **FR16:** When an API operation fails, the system displays an error message that (a) names the failed action, (b) states that the operation did not complete, and (c) includes a visible retry affordance
 - **FR17:** When an API operation fails, the system does not lose or corrupt existing todo data already displayed
 - **FR18:** The system provides a retry mechanism following a failed API operation
-- **FR19:** The system reverts optimistic UI changes if the corresponding API call fails
+- **FR19:** The system reverts UI changes if the corresponding API call fails
 
 ### Browser & Platform Support
 
-- **FR20:** The system detects unsupported browsers and displays a friendly message directing the user to upgrade to a modern browser
+- **FR20:** The system detects unsupported browsers and displays a message informing the user their browser is not supported and directing them to upgrade
 - **FR21:** The system is fully functional on desktop, tablet, and mobile screen sizes
 - **FR22:** All interactive elements are operable via touch on mobile devices
 
 ### Accessibility
 
 - **FR23:** All user interactions (add, edit, complete, delete) are fully operable via keyboard alone
-- **FR24:** The system is compatible with screen readers through semantic HTML and appropriate ARIA attributes
+- **FR24:** The system is compatible with screen readers through appropriate accessibility markup and ARIA attributes where native semantics are insufficient
 - **FR25:** All text and interactive elements meet WCAG 2.1 AA colour contrast requirements (minimum 4.5:1 for normal text)
 - **FR26:** All interactive elements have visible focus indicators
 - **FR27:** All form inputs and action buttons have accessible labels
@@ -261,14 +261,14 @@ She remembers something she needs to add. She taps the input field, types a shor
 ### Performance
 
 - UI interactions (add, edit, complete, delete) complete with visual feedback in under 200ms
-- API responses return in under 500ms under normal operating conditions
+- API responses return in under 500ms for a single active user under standard load (no concurrent users in v1)
 - Initial page load with full todo list visible in under 1 second on a standard broadband connection
 - Subsequent interactions use optimistic UI updates — no waiting for API confirmation before reflecting user action in the UI
 
 ### Security
 
-- All user-provided text (todo descriptions) is sanitised server-side before storage to prevent XSS and injection attacks
-- Sanitised content is also escaped on output in the frontend to prevent stored XSS
+- All user-provided text (todo descriptions) is sanitised before storage to prevent XSS and injection attacks
+- Content is escaped before rendering to prevent stored XSS
 - Application is served exclusively over HTTPS — no HTTP access permitted in production
 - API does not expose internal error details or stack traces to the client — generic error messages only
 - Rate limiting is a post-MVP consideration; not required for v1
@@ -277,13 +277,13 @@ She remembers something she needs to add. She taps the input field, types a shor
 
 - v1 is designed for single-user personal use with no concurrent user requirements
 - Data model and API design must not preclude multi-user support — the default user pattern ensures schema readiness for future user accounts
-- Backend architecture should support moving to a scalable hosting environment without significant rework when transitioning to public release (Phase 3)
+- Backend architecture should support moving to a scalable hosting environment when transitioning to public release (Phase 3) — adding authentication must not require changes to the todo data model or existing API contract
 
 ### Accessibility
 
 - WCAG 2.1 AA compliance across all user-facing functionality
 - Full keyboard operability for all todo actions (add, edit, complete, delete)
-- Screen reader compatibility via semantic HTML and ARIA attributes where native semantics are insufficient
+- Screen reader compatibility via appropriate accessibility markup and ARIA attributes where native semantics are insufficient
 - Minimum colour contrast ratio of 4.5:1 for normal text, 3:1 for large text and UI components
 - Visible focus indicators on all interactive elements
 - No reliance on colour alone to convey information (e.g. completion status indicated by both colour and visual treatment such as strikethrough)
