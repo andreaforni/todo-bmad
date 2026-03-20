@@ -145,9 +145,9 @@ FR12: Epic 2 — PostgreSQL via Prisma — tasks survive page refresh, tab close
 FR13: Epic 1 — `userId` FK in Prisma schema; default user seeded; API strips `userId` from responses
 FR14: Epic 1 — `@default(now())` in Prisma; `createdAt` excluded from all Zod input schemas
 FR15: Epic 2 — Optimistic UI — `onMutate` updates `TODOS_QUERY_KEY` cache before API round-trip
-FR16: Epic 3 — InlineError with action-specific message + retry button
+FR16: Epic 2 — Story 2.3: InlineError with action-specific message + retry button
 FR17: Epic 2 — `onError` rollback restores `previousTodos` from optimistic mutation context
-FR18: Epic 3 — Retry button in InlineError triggers mutation again
+FR18: Epic 2 — Story 2.3: Retry button in InlineError triggers mutation again
 FR19: Epic 2 — `onError` in all mutation hooks restores `TODOS_QUERY_KEY` from `context.previousTodos`
 FR20: Epic 3 — BrowserWarning component in App.tsx on mount via `navigator.userAgent` / bowser
 FR21: Epic 2 — Tailwind responsive classes: base=mobile, `md:`=tablet, `lg:`=desktop across all components
@@ -165,12 +165,12 @@ Establish the complete project foundation: monorepo with working dev environment
 **FRs covered:** FR13, FR14
 
 ### Epic 2: Core Task Management Application
-Users can add, view, edit, complete, and delete tasks. Every interaction feels instant via optimistic UI. Tasks persist durably across sessions. The full experience is keyboard-accessible, screen-reader-compatible, WCAG 2.1 AA compliant, and responsive across desktop, tablet, and mobile viewports — with beautiful micro-animations for task add, completion, and deletion.
-**FRs covered:** FR1–FR12, FR15, FR17, FR19, FR21–FR27
+Users can add, view, edit, complete, and delete tasks. Every interaction feels instant via optimistic UI. Tasks persist durably across sessions. Write failures surface as inline, action-specific error messages with retry affordance. The full experience is keyboard-accessible, screen-reader-compatible, WCAG 2.1 AA compliant, and responsive across desktop, tablet, and mobile viewports — with beautiful micro-animations for task add, completion, and deletion.
+**FRs covered:** FR1–FR12, FR15–FR19, FR21–FR27
 
-### Epic 3: Error Resilience & Browser Compatibility
-Users receive clear, calm, action-specific error messages with retry affordance whenever any write or read operation fails — inline and non-disruptive, never losing visible data. Users on unsupported browsers receive a friendly upgrade prompt before the app attempts to render.
-**FRs covered:** FR16, FR18, FR20
+### Epic 3: Browser Compatibility & Load Error Handling
+Users on unsupported browsers receive a friendly upgrade prompt before the app attempts to render. Users experience a clear, retryable error banner when the initial task list fails to load.
+**FRs covered:** FR16 (load variant), FR18 (load variant), FR20
 
 ### Epic 4: End-to-End Quality Verification
 The complete application is verified against all user journeys, persistence scenarios, error recovery paths, mobile viewports, and accessibility requirements through an automated Playwright E2E test suite with axe-core accessibility scanning integrated.
@@ -374,11 +374,15 @@ So that the application can be verified in a production environment before featu
 **When** the deployment completes,
 **Then** the app is live, `GET /health` returns `200 { "status": "ok" }` from the production URL, and the frontend SPA is served on the root path.
 
+**Given** the deployed production app is accessed via a plain `http://` URL,
+**When** the request is received by Fly.io,
+**Then** the request is automatically redirected to `https://` — no page content is served over plain HTTP and no mixed-content warnings appear in the browser console. [Note: Fly.io enforces this by default on all deployed apps; verify via browser or `curl -I http://<app>.fly.dev` confirming a 301/302 redirect to `https://`.]
+
 ---
 
 ## Epic 2: Core Task Management Application
 
-Users can add, view, edit, complete, and delete tasks. Every interaction feels instant via optimistic UI. Tasks persist durably across sessions. The full experience is keyboard-accessible, screen-reader-compatible, WCAG 2.1 AA compliant, and responsive across desktop, tablet, and mobile viewports — with micro-animations for task add, completion, and deletion.
+Users can add, view, edit, complete, and delete tasks. Every interaction feels instant via optimistic UI. Tasks persist durably across sessions. Write failures surface as inline, action-specific error messages with retry affordance — never losing visible data. The full experience is keyboard-accessible, screen-reader-compatible, WCAG 2.1 AA compliant, and responsive across desktop, tablet, and mobile viewports — with micro-animations for task add, completion, and deletion.
 
 ### Story 2.1: Todo CRUD REST API
 
@@ -484,7 +488,51 @@ So that I have immediate visibility of my tasks and clear guidance when starting
 **When** the Vitest suite runs,
 **Then** tests pass for: loading skeleton renders correctly, populated list renders active/completed sections in correct order, empty state renders when list is empty.
 
-### Story 2.3: Add New Todo with Optimistic UI
+### Story 2.3: Inline Error Messages with Retry for Write Operation Failures
+
+As a user,
+When any write operation fails, I want a clear, calm, action-specific error message with a retry option attached to the location of the failure,
+So that I know exactly what went wrong, my data is preserved, and I can recover with a single click.
+
+**Acceptance Criteria:**
+
+**Given** a todo add operation fails (API error or network failure),
+**When** the failure occurs,
+**Then** (a) the optimistic todo is removed from the list, (b) the typed text is restored in the TaskInput, (c) an InlineError appears below the input reading *"Couldn't add your task. Try again."* with a retry button.
+
+**Given** a completion toggle fails,
+**When** the failure occurs,
+**Then** the item reverts to its previous completion state and an InlineError appears below the row: *"Couldn't mark this as done. Try again."* (or *"Couldn't mark this as incomplete. Try again."* when toggling back).
+
+**Given** a delete operation fails,
+**When** the failure occurs,
+**Then** the todo reappears in its original position and an InlineError appears below the row: *"Couldn't delete this task. Try again."*
+
+**Given** an inline edit save fails,
+**When** the failure occurs,
+**Then** the original description is restored and an InlineError appears below the row: *"Couldn't update your task. Try again."*
+
+**Given** an InlineError is visible and the retry button is clicked,
+**When** the button fires,
+**Then** the original mutation is retried automatically — the InlineError dismisses while the retry is in flight.
+
+**Given** the retry succeeds,
+**When** the mutation completes,
+**Then** the InlineError is dismissed and the list reflects the successful state.
+
+**Given** the InlineError component,
+**When** rendered,
+**Then** it has `role="alert"` and `aria-live="assertive"` so screen readers announce the error immediately on appearance.
+
+**Given** the InlineError retry button,
+**When** inspected,
+**Then** it is a text-style `<button>` styled `text-indigo-600` with no background fill — no alarming red fills used anywhere in the error UI.
+
+**Given** `InlineError.test.tsx`,
+**When** the Vitest suite runs,
+**Then** tests pass for: input-level error renders with correct text, row-level error renders with correct text, retry button click invokes the mutation again, error dismisses on retry success.
+
+### Story 2.4: Add New Todo with Optimistic UI
 
 As a user,
 I want to type a task and press Enter to add it instantly to the top of my list,
@@ -502,7 +550,7 @@ So that capturing tasks is immediate and frictionless with no delay.
 
 **Given** the task is added optimistically and the API call fails,
 **When** the failure occurs,
-**Then** the optimistic task is removed from the list, the typed text is restored in the TaskInput, and an InlineError appears below the input (Story 3.1).
+**Then** the optimistic task is removed from the list, the typed text is restored in the TaskInput, and an InlineError appears below the input (Story 2.3).
 
 **Given** the TaskInput contains only whitespace or is empty and Enter is pressed,
 **When** the key fires,
@@ -536,7 +584,7 @@ So that capturing tasks is immediate and frictionless with no delay.
 **When** the Vitest suite runs,
 **Then** tests pass for: successful optimistic add, empty-submission no-op, auto-focus on mount, rollback when API fails.
 
-### Story 2.4: Toggle Todo Completion Status
+### Story 2.5: Toggle Todo Completion Status
 
 As a user,
 I want to mark a task as complete or incomplete with a single click or tap,
@@ -558,7 +606,7 @@ So that I can track my progress with immediate, satisfying visual feedback.
 
 **Given** a completion toggle and the API call fails,
 **When** the failure occurs,
-**Then** the item reverts to its previous completion state and section — no data is lost from the visible list.
+**Then** the item reverts to its previous completion state and section, and an InlineError appears below the row (Story 2.3) — no data is lost from the visible list.
 
 **Given** the completed section has at least one item,
 **When** rendered,
@@ -584,7 +632,7 @@ So that I can track my progress with immediate, satisfying visual feedback.
 **When** the Vitest suite runs,
 **Then** tests pass for: active state render, completed state render (strikethrough + muted colour), optimistic completion toggle, rollback when toggle API fails.
 
-### Story 2.5: Edit Todo Description Inline
+### Story 2.6: Edit Todo Description Inline
 
 As a user,
 I want to edit a task's text by clicking on it in the list,
@@ -614,7 +662,7 @@ So that I can correct or update tasks without leaving the list view or opening a
 
 **Given** the inline edit PATCH API call fails,
 **When** the failure occurs,
-**Then** the original description is restored and an InlineError appears below the row (Story 3.1).
+**Then** the original description is restored and an InlineError appears below the row (Story 2.3).
 
 **Given** the inline edit input,
 **When** rendered,
@@ -628,7 +676,7 @@ So that I can correct or update tasks without leaving the list view or opening a
 **When** the Vitest suite runs,
 **Then** tests pass for: click activates input, Enter confirms and calls mutation, Escape cancels with no API call, empty-Enter cancels with no API call, rollback on failure.
 
-### Story 2.6: Delete Todo with Optimistic UI
+### Story 2.7: Delete Todo with Optimistic UI
 
 As a user,
 I want to delete a task with a single click or tap and have it disappear immediately,
@@ -654,7 +702,7 @@ So that clearing irrelevant tasks is instant and requires no confirmation dialog
 
 **Given** the delete action and the API call fails,
 **When** the failure occurs,
-**Then** the todo reappears in its original list position and an InlineError appears below it (Story 3.1).
+**Then** the todo reappears in its original list position and an InlineError appears below it (Story 2.3).
 
 **Given** the delete button,
 **When** inspected,
@@ -680,7 +728,7 @@ So that clearing irrelevant tasks is instant and requires no confirmation dialog
 **When** the Vitest suite runs,
 **Then** tests pass for: optimistic delete, delete button always-visible on mobile, delete button hover-revealed on desktop, rollback when API fails.
 
-### Story 2.7: Responsive Layout and Touch Interactions
+### Story 2.8: Responsive Layout and Touch Interactions
 
 As a mobile user,
 I want the app to feel native on my phone with a proper responsive layout and large touch targets,
@@ -726,55 +774,11 @@ So that I can manage my tasks comfortably with one hand in any context.
 
 ---
 
-## Epic 3: Error Resilience & Browser Compatibility
+## Epic 3: Browser Compatibility & Load Error Handling
 
-Users receive clear, calm, action-specific error messages with retry affordance whenever any write or read operation fails — inline and non-disruptive, never losing visible data. Users on unsupported browsers receive a friendly upgrade prompt before the app attempts to render.
+Users on unsupported browsers receive a friendly upgrade prompt before the app attempts to render. Users experience a clear, retryable error banner when the initial task list fails to load — existing data is never lost.
 
-### Story 3.1: Inline Error Messages with Retry for Write Operation Failures
-
-As a user,
-When any write operation fails, I want a clear, calm, action-specific error message with a retry option attached to the location of the failure,
-So that I know exactly what went wrong, my data is preserved, and I can recover with a single click.
-
-**Acceptance Criteria:**
-
-**Given** a todo add operation fails (API error or network failure),
-**When** the failure occurs,
-**Then** (a) the optimistic todo is removed from the list, (b) the typed text is restored in the TaskInput, (c) an InlineError appears below the input reading *"Couldn't add your task. Try again."* with a retry button.
-
-**Given** a completion toggle fails,
-**When** the failure occurs,
-**Then** the item reverts to its previous completion state and an InlineError appears below the row: *"Couldn't mark this as done. Try again."* (or *"Couldn't mark this as incomplete. Try again."* when toggling back).
-
-**Given** a delete operation fails,
-**When** the failure occurs,
-**Then** the todo reappears in its original position and an InlineError appears below the row: *"Couldn't delete this task. Try again."*
-
-**Given** an inline edit save fails,
-**When** the failure occurs,
-**Then** the original description is restored and an InlineError appears below the row: *"Couldn't update your task. Try again."*
-
-**Given** an InlineError is visible and the retry button is clicked,
-**When** the button fires,
-**Then** the original mutation is retried automatically — the InlineError dismisses while the retry is in flight.
-
-**Given** the retry succeeds,
-**When** the mutation completes,
-**Then** the InlineError is dismissed and the list reflects the successful state.
-
-**Given** the InlineError component,
-**When** rendered,
-**Then** it has `role="alert"` and `aria-live="assertive"` so screen readers announce the error immediately on appearance.
-
-**Given** the InlineError retry button,
-**When** inspected,
-**Then** it is a text-style `<button>` styled `text-indigo-600` with no background fill — no alarming red fills used anywhere in the error UI.
-
-**Given** `InlineError.test.tsx`,
-**When** the Vitest suite runs,
-**Then** tests pass for: input-level error renders with correct text, row-level error renders with correct text, retry button click invokes the mutation again, error dismisses on retry success.
-
-### Story 3.2: Initial Load Error and Unsupported Browser Warning
+### Story 3.1: Initial Load Error and Unsupported Browser Warning
 
 As a user,
 When my tasks fail to load or I'm on an unsupported browser, I want a clear informative message,
@@ -848,6 +852,10 @@ So that regressions in the primary user journey are caught automatically on ever
 **When** the suite completes with no failures,
 **Then** the browser matrix requirement (latest 2 major versions of Chrome, Firefox, Safari, Edge) is satisfied.
 
+**Given** the deployed production app is measured with Lighthouse CI (or equivalent) as part of the E2E setup,
+**When** the performance audit completes against the live frontend,
+**Then** initial page load (LCP / Time to Interactive) is within the <1 second target on a simulated standard broadband connection; API response time for `GET /api/v1/todos` is <500ms as measured in network timing; and a manual smoke test confirms that add/complete/delete interactions provide visible feedback in <200ms. [Note: Run `npx lighthouse <url> --output json` in CI or verify manually via browser DevTools Network tab and Performance profiler.]
+
 ### Story 4.2: Error Recovery and Resilience E2E Tests
 
 As a developer,
@@ -898,7 +906,12 @@ So that responsive design and accessibility are continuously validated and canno
 
 **Given** the accessibility scan scope,
 **When** keyboard navigation is verified,
-**Then** Tab key cycles through all interactive elements in logical DOM order (TaskInput → task rows → checkbox → delete button per row) and no keyboard trap exists.
+**Then** Tab key cycles through all interactive elements in the following explicit logical DOM order, and no keyboard trap exists:
+1. TaskInput (add-task input field)
+2. For each active task row (newest first): Checkbox → description text / inline edit trigger → Delete button
+3. For each completed task row (oldest first in completed section): Checkbox → description → Delete button
+4. Any visible InlineError retry button (appears after its associated row element)
+Shift+Tab must reverse this order correctly throughout.
 
 **Given** the accessibility scan scope,
 **When** focus indicators are verified,
@@ -907,3 +920,31 @@ So that responsive design and accessibility are continuously validated and canno
 **Given** the accessibility scan scope,
 **When** accessible names are verified,
 **Then** every button and input has an accessible name (via `aria-label`, `aria-labelledby`, or visible text) — no unnamed interactive elements are reported.
+
+---
+
+## Post-MVP Backlog
+
+The following items were deferred from v1 by explicit PRD decision. They are documented here to prevent them from being lost.
+
+### PB-1: API Rate Limiting
+
+**Origin:** NFR8 (Security) — *"Rate limiting is a post-MVP consideration; not required for v1."*
+
+**Description:** Add rate limiting to the Fastify API to prevent abuse. In v1 the API is effectively public (no auth), making this a lower risk; once user authentication is added (Phase 2), rate limiting per user/IP becomes important.
+
+**Suggested implementation:** Fastify plugin `@fastify/rate-limit` — configure a reasonable limit per IP on write endpoints (`POST`, `PATCH`, `DELETE`). Return `429 Too Many Requests` with a `Retry-After` header.
+
+**Prerequisite:** Best scheduled alongside or after Phase 2 user authentication, as per-user rate limiting is more meaningful than per-IP once accounts exist.
+
+### PB-2: User Authentication & Personal Accounts
+
+**Origin:** PRD Phase 2 (Growth). Data model is already future-proofed: `userId` FK present, default user seeded.
+
+### PB-3: Real-Time Sync Across Tabs/Devices
+
+**Origin:** PRD Phase 2. Requires WebSockets or SSE — explicitly excluded from v1 architecture.
+
+### PB-4: Task Prioritization, Due Dates, Labels
+
+**Origin:** PRD Phase 2. Not in the current data model; will require schema migration.
