@@ -43,7 +43,7 @@ story_location: _bmad-output/implementation-artifacts
 
 development_status:
   # Epic 1: Project Foundation & Deployable Skeleton
-  epic-1: in-progress
+  epic-1: done
   1-1-monorepo-structure-and-local-development-environment: done
   1-2-database-schema-migrations-and-default-user-seed: done
   1-3-backend-api-server-skeleton-with-health-endpoint: done
