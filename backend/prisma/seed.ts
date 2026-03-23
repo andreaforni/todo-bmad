@@ -9,7 +9,10 @@ export const DEFAULT_USER_ID = "00000000-0000-4000-8000-000000000001";
 export const DEFAULT_USER_EMAIL = "default@todo-app.local";
 
 async function main() {
-  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL environment variable is not set");
+  }
+  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
   const prisma = new PrismaClient({ adapter });
   const user = await prisma.user.upsert({
     where: { email: DEFAULT_USER_EMAIL },
@@ -26,5 +29,8 @@ async function main() {
 // Guard: only run when this file is executed directly (not when imported as a module).
 // Works with tsx and compiled CommonJS (tsconfig "module": "commonjs").
 if (require.main === module) {
-  main().catch(console.error);
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
 }

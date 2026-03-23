@@ -1,6 +1,6 @@
 # Story 1.1: Monorepo Structure and Local Development Environment
 
-Status: review
+Status: done
 
 ## Story
 

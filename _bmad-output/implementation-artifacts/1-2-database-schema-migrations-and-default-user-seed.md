@@ -1,6 +1,6 @@
 # Story 1.2: Database Schema, Migrations, and Default User Seed
 
-Status: review
+Status: done
 
 ## Story
 
@@ -373,6 +373,7 @@ Claude Sonnet 4.6
 - `backend/prisma/seed.ts`: Exports `DEFAULT_USER_ID` (`00000000-0000-4000-8000-000000000001`) and `DEFAULT_USER_EMAIL`. Seed creates user via upsert (idempotent). `require.main` guard prevents re-running on import. Verified: importing `DEFAULT_USER_ID` does NOT trigger seed.
 - Seed verified: one user in DB with correct UUID and email `default@todo-app.local`.
 - TypeScript compilation: clean (`npx tsc --noEmit` passes with no errors).
+- Code review fixes: removed redundant `prisma.seed` from `package.json` (Prisma 7.x uses `prisma.config.ts`), added `DATABASE_URL` env var validation in `client.ts` and `seed.ts`, seed now exits with code 1 on failure.
 
 ### File List
 
@@ -382,7 +383,7 @@ Claude Sonnet 4.6
 - `backend/generated/prisma/` — AUTO-GENERATED: Prisma 7.x client (gitignored)
 - `backend/src/db/client.ts` — NEW: PrismaClient singleton
 - `backend/src/db/.gitkeep` — DELETED
-- `backend/package.json` — MODIFIED: Added `prisma.seed` config, `@prisma/adapter-pg`, `pg`, `@types/pg` deps, updated `main` and `start` to `dist/src/server.js`
+- `backend/package.json` — MODIFIED: Added `@prisma/adapter-pg`, `pg`, `@types/pg` deps, updated `main` and `start` to `dist/src/server.js`
 - `backend/prisma.config.ts` — MODIFIED: Added `migrations.seed` for Prisma 7.x seed command
 - `backend/tsconfig.json` — MODIFIED: Changed `rootDir` from `src` to `.`, removed `prisma/**/*` from includes
 
@@ -395,3 +396,4 @@ Claude Sonnet 4.6
 - 2026-03-23: Updated `backend/prisma.config.ts` with seed script configuration
 - 2026-03-23: Updated `backend/package.json` — added adapter/pg deps, prisma seed config, fixed dist paths
 - 2026-03-23: Updated `backend/tsconfig.json` — fixed `rootDir` to `.` for compatibility with Prisma generated client
+- 2026-03-23: Code review fixes — removed redundant `prisma.seed` from `package.json`, added `DATABASE_URL` validation guard in `client.ts` and `seed.ts`, seed now exits non-zero on failure
