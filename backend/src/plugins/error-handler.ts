@@ -9,7 +9,7 @@ const errorHandlerPlugin: FastifyPluginAsync = async (fastify) => {
     const statusCode = (error as FastifyError).statusCode ?? 500;
     const message =
       statusCode < 500
-        ? error.message // validation/client errors: safe to expose
+        ? (error as FastifyError).message // validation/client errors: safe to expose
         : "Internal Server Error"; // 5xx: never expose internals
 
     reply.status(statusCode).send({
