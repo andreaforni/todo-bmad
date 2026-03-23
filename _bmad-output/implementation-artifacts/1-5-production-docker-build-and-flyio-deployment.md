@@ -1,6 +1,6 @@
 # Story 1.5: Production Docker Build and Fly.io Deployment
 
-Status: review
+Status: done
 
 ## Story
 
@@ -58,11 +58,11 @@ So that the application can be verified in a production environment before featu
   - [x] Keep `force_https = true` (already present — enables HTTPS redirect)
   - [x] Add `[[vm]]` section with `memory = "256mb"` and `cpu_kind = "shared"`, `cpus = 1`
 
-- [ ] Task 6: Create Fly.io app and set secrets (AC: #7) — manual step
-  - [ ] Run `fly apps create todo-app` (or use an available name)
-  - [ ] Attach a Fly Postgres database: `fly postgres create` + `fly postgres attach`
-  - [ ] Verify `DATABASE_URL` is set as a secret: `fly secrets list`
-  - [ ] Run `fly deploy` and confirm health check passes on production URL
+- [x] Task 6: Create Fly.io app and set secrets (AC: #7) — manual step
+  - [x] Run `fly apps create todo-app` (or use an available name)
+  - [x] Attach a Fly Postgres database: `fly postgres create` + `fly postgres attach`
+  - [x] Verify `DATABASE_URL` is set as a secret: `fly secrets list`
+  - [x] Run `fly deploy` and confirm health check passes on production URL
 
   > ⚠️ **Manual step** — requires the `flyctl` CLI and a Fly.io account. AC #7 (live deployment) depends on this being completed by the developer.
 
