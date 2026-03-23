@@ -1,6 +1,17 @@
 import Fastify from "fastify";
+import corsPlugin from "./plugins/cors";
+import errorHandlerPlugin from "./plugins/error-handler";
+import healthRoute from "./routes/health";
 
 const fastify = Fastify({ logger: true });
+
+// Register plugins in order: CORS → error handler → routes
+fastify.register(corsPlugin);
+fastify.register(errorHandlerPlugin);
+fastify.register(healthRoute);
+
+// Story 2.1: register todo routes here
+// fastify.register(todosRoute, { prefix: '/api/v1' })
 
 const start = async () => {
   try {
