@@ -10,7 +10,7 @@ So that the team has a consistent, reproducible setup from day one and the full 
 
 ## Acceptance Criteria
 
-1. **Given** the repo is cloned and `docker-compose up` is run, **When** the command completes, **Then** PostgreSQL 17 is running on port 5432 (database: `todoapp`) and a separate test database on port 5433 (database: `todoapp_test`).
+1. **Given** the repo is cloned and `docker-compose up` is run, **When** the command completes, **Then** PostgreSQL 17 is running on port 5532 (database: `todoapp`) and a separate test database on port 5533 (database: `todoapp_test`).
 
 2. **Given** `npm run dev` is run inside `frontend/`, **When** the command starts, **Then** the Vite dev server starts on port 5173 with hot reload enabled and no errors in the console.
 
@@ -24,7 +24,7 @@ So that the team has a consistent, reproducible setup from day one and the full 
 
 7. **Given** `frontend/vite.config.ts`, **When** the file is read, **Then** a proxy rule forwards `/api` requests to `http://localhost:3000` to avoid CORS issues in development.
 
-8. **Given** `docker-compose.yml`, **When** the file is read, **Then** it defines exactly two PostgreSQL 17 services: one for `todoapp` (port 5432) and one for `todoapp_test` (port 5433).
+8. **Given** `docker-compose.yml`, **When** the file is read, **Then** it defines exactly two PostgreSQL 17 services: one for `todoapp` (port 5532) and one for `todoapp_test` (port 5533).
 
 ## Tasks / Subtasks
 
@@ -52,14 +52,14 @@ So that the team has a consistent, reproducible setup from day one and the full 
 
 - [x] Task 3: Create Docker Compose for local development (AC: #1, #8)
   - [x] Create `docker-compose.yml` in repo root with two PostgreSQL 17 services:
-    - `postgres` service: port 5432, database `todoapp`
-    - `postgres_test` service: port 5433, database `todoapp_test`
+    - `postgres` service: port 5532, database `todoapp`
+    - `postgres_test` service: port 5533, database `todoapp_test`
   - [x] Both services use: `POSTGRES_USER: postgres`, `POSTGRES_PASSWORD: postgres`
 
 - [x] Task 4: Create root-level project files (AC: #4)
   - [x] Create `Dockerfile` (multi-stage placeholder — full implementation in Story 1.5)
   - [x] Create `fly.toml` (placeholder — full implementation in Story 1.5)
-  - [x] Create `.env.example` with `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/todoapp` and `PORT=3000`
+  - [x] Create `.env.example` with `DATABASE_URL=postgresql://postgres:postgres@localhost:5532/todoapp` and `PORT=3000`
   - [x] Create `.gitignore` (node_modules, dist, .env, *.local)
   - [x] Create `README.md` with quick-start instructions
 
@@ -194,7 +194,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "5532:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -205,7 +205,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5433:5432"
+      - "5533:5432"
 
 volumes:
   postgres_data:
@@ -266,7 +266,7 @@ export interface CreateTodoInput {
 
 **`.env.example`** (required root file per AC #4):
 ```
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/todoapp
+DATABASE_URL=postgresql://postgres:postgres@localhost:5532/todoapp
 PORT=3000
 NODE_ENV=development
 ```
@@ -357,7 +357,7 @@ export default defineConfig({
 - **Do not create workspaces** — the monorepo does NOT use npm workspaces at the root level in v1. `frontend/` and `backend/` are completely independent npm packages. There is no root `package.json` with a `workspaces` field.
 - **Node version:** Architecture specifies Node.js 22 LTS — confirm `node --version` is ≥22 before starting
 - **No sharing of types between frontend/backend** in v1 — `frontend/src/types/index.ts` and `backend/src/schemas/todo.types.ts` define types independently (acceptable duplication at this scale)
-- **Port mapping summary:** Vite dev server: 5173 | Backend Fastify: 3000 | PostgreSQL prod: 5432 | PostgreSQL test: 5433
+- **Port mapping summary:** Vite dev server: 5173 | Backend Fastify: 3000 | PostgreSQL prod: 5532 | PostgreSQL test: 5533
 - **Do not start any root-level** `package.json` — the repo root has no npm configuration; only `docker-compose.yml`, `Dockerfile`, `fly.toml`, `.env.example`, `.gitignore`, `README.md`
 
 ### References
@@ -369,7 +369,7 @@ export default defineConfig({
 - Environment variables: [Source: _bmad-output/planning-artifacts/architecture.md#Environment Configuration]
 - `TODOS_QUERY_KEY` constant: [Source: _bmad-output/planning-artifacts/architecture.md#Communication Patterns]
 - `Todo`, `ApiError`, `CreateTodoInput` types: [Source: _bmad-output/planning-artifacts/epics.md#Story 1.4 Acceptance Criteria]
-- Port assignments (5173, 3000, 5432, 5433): [Source: _bmad-output/planning-artifacts/architecture.md#Local Development]
+- Port assignments (5173, 3000, 5532, 5533): [Source: _bmad-output/planning-artifacts/architecture.md#Local Development]
 - No root-level workspaces: inferred from architecture — each package is independent
 - Node.js 22 LTS target: [Source: _bmad-output/planning-artifacts/architecture.md#Technology Preferences]
 
@@ -391,7 +391,7 @@ Claude Sonnet 4.6
 
 - Task 1 complete: Vite + React + TS frontend scaffolded. All deps installed, `vite.config.ts` configured with `/api` proxy (port 5173→3000), path alias `@/→src/`, and Vitest test config. Tailwind v3 with `tailwind.config.ts` and `@tailwind` directives in `index.css`. All `src/` subdirs created with `.gitkeep` files. Placeholder files `constants/queryKeys.ts` and `types/index.ts` created.
 - Task 2 complete: Fastify backend bootstrapped with `npm init -y`. All deps installed. Prisma initialized with PostgreSQL provider. `backend/tsconfig.json` (strict, ES2022, path aliases), `backend/vitest.config.ts`, `backend/src/server.ts` (minimal Fastify listens on PORT env var), and `npm run dev`/`build`/`start`/`test` scripts configured. All `src/` subdirs created.
-- Task 3 complete: `docker-compose.yml` created at repo root with exactly two PostgreSQL 17 services — `postgres` (port 5432, db: todoapp) and `postgres_test` (port 5433, db: todoapp_test), both using postgres/postgres credentials.
+- Task 3 complete: `docker-compose.yml` created at repo root with exactly two PostgreSQL 17 services — `postgres` (port 5532, db: todoapp) and `postgres_test` (port 5533, db: todoapp_test), both using postgres/postgres credentials.
 - Task 4 complete: `Dockerfile` (multi-stage placeholder), `fly.toml` (placeholder), `.env.example`, `.gitignore`, `README.md` all created at repo root. Also created `e2e/.gitkeep` as specified in Dev Notes.
 - Task 5 complete: All ACs verified. Frontend Vite dev server confirmed starting on port 5173 (AC #2). Backend tsx/Fastify confirmed starting and logging on port 3000 with working HTTP responses (AC #3). All root files exist (AC #4). All frontend/src and backend/src subdirs exist (AC #5, #6). Vite proxy for `/api` → `http://localhost:3000` confirmed in vite.config.ts (AC #7). docker-compose.yml verified with two postgres:17 services on correct ports (AC #8).
 

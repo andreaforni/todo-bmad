@@ -73,7 +73,7 @@ NFR20 (Reliability): The application must remain usable (read-only at minimum) w
 ### Additional Requirements
 
 - **Project initialisation (critical first story):** Architecture specifies exact CLI commands for bootstrapping the monorepo: `npm create vite@latest frontend -- --template react-ts` and `mkdir backend && npm init -y` with Fastify + Prisma. Monorepo root contains `docker-compose.yml`, `Dockerfile`, `fly.toml`, `.env.example`.
-- **Docker + Docker Compose:** PostgreSQL 17 (`todoapp` database on port 5432) and a separate test database (`todoapp_test` on port 5433) run via Docker Compose for local development and CI.
+- **Docker + Docker Compose:** PostgreSQL 17 (`todoapp` database on port 5532) and a separate test database (`todoapp_test` on port 5533) run via Docker Compose for local development and CI.
 - **Prisma schema:** `User` and `Todo` models with UUID PKs, `userId` FK, `completed` boolean, `createdAt` with `@default(now())`, and composite index `@@index([userId, createdAt(sort: Desc)])` for efficient ordered queries.
 - **Default user seeding:** A single default `User` is seeded via `prisma/seed.ts` at startup. All v1 todos associate with this user's UUID. The seeded user must exist before any API call can create a todo.
 - **Database migrations:** `prisma migrate dev` for local development; `prisma migrate deploy` in Docker entrypoint (runs before server start in production).
@@ -192,7 +192,7 @@ So that the team has a consistent, reproducible setup from day one and the full 
 
 **Given** the repo is cloned and `docker-compose up` is run,
 **When** the command completes,
-**Then** PostgreSQL 17 is running on port 5432 (database: `todoapp`) and a separate test database on port 5433 (database: `todoapp_test`).
+**Then** PostgreSQL 17 is running on port 5532 (database: `todoapp`) and a separate test database on port 5533 (database: `todoapp_test`).
 
 **Given** `npm run dev` is run inside `frontend/`,
 **When** the command starts,
@@ -220,7 +220,7 @@ So that the team has a consistent, reproducible setup from day one and the full 
 
 **Given** `docker-compose.yml`,
 **When** the file is read,
-**Then** it defines exactly two PostgreSQL 17 services: one for `todoapp` (port 5432) and one for `todoapp_test` (port 5433).
+**Then** it defines exactly two PostgreSQL 17 services: one for `todoapp` (port 5532) and one for `todoapp_test` (port 5533).
 
 ### Story 1.2: Database Schema, Migrations, and Default User Seed
 
@@ -432,7 +432,7 @@ So that the frontend has a stable, validated API contract to build against.
 **When** the file is read,
 **Then** it exports `createTodoSchema` (requires non-empty `description` string) and `updateTodoSchema` (allows optional `description` and/or `completed`) — neither schema accepts `userId` or `createdAt`.
 
-**Given** `backend/src/routes/todos.test.ts` run against the `postgres_test` database (port 5433),
+**Given** `backend/src/routes/todos.test.ts` run against the `postgres_test` database (port 5533),
 **When** the Vitest suite executes,
 **Then** all route scenarios above pass, including 404 cases, ignored-field cases, and `createdAt DESC` ordering.
 
@@ -842,7 +842,7 @@ So that regressions in the primary user journey are caught automatically on ever
 
 **Given** the Playwright E2E test setup,
 **When** each test suite begins,
-**Then** the `postgres_test` database (port 5433) is seeded to a clean known state — residual data from previous runs is cleared.
+**Then** the `postgres_test` database (port 5533) is seeded to a clean known state — residual data from previous runs is cleared.
 
 **Given** `e2e/playwright.config.ts`,
 **When** the file is read,

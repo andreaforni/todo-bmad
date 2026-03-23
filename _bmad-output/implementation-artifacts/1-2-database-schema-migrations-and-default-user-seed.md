@@ -124,7 +124,7 @@ npx prisma migrate dev --name init
 This command:
 1. Reads `prisma.config.ts` for DATABASE_URL (loads `backend/.env` via dotenv)
 2. Generates SQL migration in `backend/prisma/migrations/<timestamp>_init/migration.sql`
-3. Applies the migration to `todoapp` database (PostgreSQL must be running on port 5432)
+3. Applies the migration to `todoapp` database (PostgreSQL must be running on port 5532)
 4. Generates the Prisma client into `backend/generated/prisma/`
 
 If PostgreSQL is not running, start it first:
@@ -324,8 +324,8 @@ backend/
 ```
 
 **Ports in use:**
-- PostgreSQL (todoapp): port 5432 (Docker)
-- PostgreSQL (todoapp_test): port 5433 (Docker, unused in this story)
+- PostgreSQL (todoapp): port 5532 (Docker)
+- PostgreSQL (todoapp_test): port 5533 (Docker, unused in this story)
 - Backend server: 3000 (not started for this story)
 
 **No frontend changes** — this story is purely backend infrastructure.

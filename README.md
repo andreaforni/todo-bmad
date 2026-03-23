@@ -16,8 +16,8 @@ docker-compose up -d
 ```
 
 This starts:
-- PostgreSQL on port `5432` (database: `todoapp`)
-- PostgreSQL test instance on port `5433` (database: `todoapp_test`)
+- PostgreSQL on port `5532` (database: `todoapp`)
+- PostgreSQL test instance on port `5533` (database: `todoapp_test`)
 
 ### 2. Configure environment
 
@@ -51,8 +51,8 @@ App available at [http://localhost:5173](http://localhost:5173)
 |----------------|------|
 | Vite dev server | 5173 |
 | Fastify backend | 3000 |
-| PostgreSQL      | 5432 |
-| PostgreSQL test | 5433 |
+| PostgreSQL      | 5532 |
+| PostgreSQL test | 5533 |
 
 ## Project Structure
 

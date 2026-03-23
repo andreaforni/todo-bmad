@@ -359,7 +359,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "5532:5432"
   
   postgres_test:
     image: postgres:17
@@ -368,7 +368,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5433:5432"
+      - "5533:5432"
 ```
 
 Frontend (`npm run dev` in `frontend/`) and backend (`npm run dev` in `backend/`) run on host with hot reload. Only PostgreSQL runs in Docker locally.
@@ -390,7 +390,7 @@ Multi-stage `Dockerfile`:
 
 | Variable | Dev | Production |
 |---|---|---|
-| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/todoapp` | Fly.io secret (managed Postgres connection string) |
+| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5532/todoapp` | Fly.io secret (managed Postgres connection string) |
 | `NODE_ENV` | `development` | `production` |
 | `PORT` | `3000` | `8080` (Fly.io default) |
 
@@ -678,7 +678,7 @@ todo-app/
 **Data Boundaries:**
 - Prisma client is a singleton in `backend/src/db/client.ts` — imported by routes only, never instantiated elsewhere
 - `seed.ts` is the only file that writes the default `User` record
-- Test isolation: Playwright E2E and Vitest backend tests use `postgres_test` (port 5433); migrations run via `prisma migrate deploy` in CI before tests
+- Test isolation: Playwright E2E and Vitest backend tests use `postgres_test` (port 5533); migrations run via `prisma migrate deploy` in CI before tests
 
 ---
 
