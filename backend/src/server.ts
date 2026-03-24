@@ -3,6 +3,7 @@ import corsPlugin from "./plugins/cors";
 import errorHandlerPlugin from "./plugins/error-handler";
 import healthRoute from "./routes/health";
 import staticServePlugin from "./plugins/static-serve";
+import todosRoute from "./routes/todos";
 
 const fastify = Fastify({ logger: true });
 
@@ -10,9 +11,7 @@ const fastify = Fastify({ logger: true });
 fastify.register(corsPlugin);
 fastify.register(errorHandlerPlugin);
 fastify.register(healthRoute);
-
-// Story 2.1: register todo routes here
-// fastify.register(todosRoute, { prefix: '/api/v1' })
+fastify.register(todosRoute, { prefix: "/api/v1" });
 
 if (process.env.NODE_ENV === "production") {
   // Story 1.5: serve frontend SPA in production
