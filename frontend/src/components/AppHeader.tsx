@@ -4,9 +4,16 @@ import { TaskInput } from "./TaskInput";
 interface AppHeaderProps {
   todos: Todo[];
   onAdd?: (description: string) => void;
+  addError?: string | null;
+  onRetryAdd?: () => void;
 }
 
-export function AppHeader({ todos, onAdd }: AppHeaderProps) {
+export function AppHeader({
+  todos,
+  onAdd,
+  addError,
+  onRetryAdd,
+}: AppHeaderProps) {
   const activeCount = todos.filter((t) => !t.completed).length;
 
   return (
@@ -17,7 +24,7 @@ export function AppHeader({ todos, onAdd }: AppHeaderProps) {
           {activeCount} active task{activeCount !== 1 ? "s" : ""}
         </p>
         <div className="mt-4">
-          <TaskInput onAdd={onAdd} />
+          <TaskInput onAdd={onAdd} error={addError} onRetry={onRetryAdd} />
         </div>
       </div>
     </header>
