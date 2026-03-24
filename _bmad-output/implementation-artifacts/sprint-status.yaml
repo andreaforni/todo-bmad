@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-03-20
-last_updated: 2026-03-24 # story 2-1 review
+last_updated: 2026-03-24 # story 2-2 review
 project: todo-app
 project_key: NOKEY
 tracking_system: file-system
@@ -54,7 +54,7 @@ development_status:
   # Epic 2: Core Task Management Application
   epic-2: in-progress
   2-1-todo-crud-rest-api: done
-  2-2-view-todo-list-with-loading-and-empty-states: backlog
+  2-2-view-todo-list-with-loading-and-empty-states: done
   2-3-inline-error-messages-with-retry-for-write-operation-failures: backlog
   2-4-add-new-todo-with-optimistic-ui: backlog
   2-5-toggle-todo-completion-status: backlog
