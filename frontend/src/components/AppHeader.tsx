@@ -6,6 +6,8 @@ interface AppHeaderProps {
   onAdd?: (description: string) => void;
   addError?: string | null;
   onRetryAdd?: () => void;
+  isAddPending?: boolean;
+  restoredInputValue?: string;
 }
 
 export function AppHeader({
@@ -13,6 +15,8 @@ export function AppHeader({
   onAdd,
   addError,
   onRetryAdd,
+  isAddPending,
+  restoredInputValue,
 }: AppHeaderProps) {
   const activeCount = todos.filter((t) => !t.completed).length;
 
@@ -24,7 +28,13 @@ export function AppHeader({
           {activeCount} active task{activeCount !== 1 ? "s" : ""}
         </p>
         <div className="mt-4">
-          <TaskInput onAdd={onAdd} error={addError} onRetry={onRetryAdd} />
+          <TaskInput
+            onAdd={onAdd}
+            error={addError}
+            onRetry={onRetryAdd}
+            disabled={isAddPending}
+            restoredValue={restoredInputValue}
+          />
         </div>
       </div>
     </header>

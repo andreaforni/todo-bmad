@@ -1,4 +1,4 @@
-import { forwardRef, useState, useImperativeHandle } from "react";
+import { forwardRef, useState, useImperativeHandle, useEffect } from "react";
 import * as Checkbox from "@radix-ui/react-checkbox";
 import type { Todo } from "@/types";
 import { InlineError } from "./InlineError";
@@ -15,6 +15,12 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
   ({ todo }, ref) => {
     const [rowError, setRowError] = useState<string | null>(null);
     const [retryFn, setRetryFn] = useState<(() => void) | undefined>(undefined);
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+      const frame = requestAnimationFrame(() => setIsVisible(true));
+      return () => cancelAnimationFrame(frame);
+    }, []);
 
     useImperativeHandle(ref, () => ({
       setError: (message, retry) => {
@@ -37,7 +43,11 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
     );
 
     return (
-      <li className="group flex flex-wrap items-start gap-3 py-3 px-4 bg-white min-h-[48px]">
+      <li
+        className={`group flex flex-wrap items-start gap-3 py-3 px-4 bg-white min-h-[48px]
+        transform transition-all duration-150 ease-out motion-reduce:transition-none
+        ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
+      >
         <Checkbox.Root
           checked={todo.completed}
           className="mt-0.5 w-5 h-5 rounded-full border-2 border-gray-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 shrink-0 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
