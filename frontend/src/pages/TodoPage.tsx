@@ -1,11 +1,16 @@
+import { useRef, useCallback } from "react";
 import { useTodos } from "@/api/useTodos";
 import { useAddTodo } from "@/api/useAddTodo";
+import { useUpdateTodo } from "@/api/useUpdateTodo";
 import { AppHeader } from "@/components/AppHeader";
 import { TodoList } from "@/components/TodoList";
+import type { TodoListHandle } from "@/components/TodoList";
 
 export function TodoPage() {
   const { data: todos = [], isLoading } = useTodos();
   const addMutation = useAddTodo();
+  const updateMutation = useUpdateTodo();
+  const todoListRef = useRef<TodoListHandle>(null);
 
   const handleAdd = (description: string) => {
     addMutation.reset();
@@ -17,6 +22,27 @@ export function TodoPage() {
       addMutation.mutate(addMutation.variables);
     }
   };
+
+  const handleToggle = useCallback(
+    (id: string, completed: boolean) => {
+      const newCompleted = !completed;
+      const errorMsg = newCompleted
+        ? "Couldn't mark this as done. Try again."
+        : "Couldn't mark this as incomplete. Try again.";
+      updateMutation.mutate(
+        { id, completed: newCompleted },
+        {
+          onError: () => {
+            todoListRef.current?.setItemError(id, errorMsg, () => {
+              todoListRef.current?.setItemError(id, null);
+              handleToggle(id, completed);
+            });
+          },
+        },
+      );
+    },
+    [updateMutation],
+  );
 
   const addError = addMutation.isError
     ? "Couldn't add your task. Try again."
@@ -36,7 +62,12 @@ export function TodoPage() {
         restoredInputValue={restoredInputValue}
       />
       <main className="max-w-2xl mx-auto px-4 py-6">
-        <TodoList todos={todos} isLoading={isLoading} />
+        <TodoList
+          todos={todos}
+          isLoading={isLoading}
+          ref={todoListRef}
+          onToggle={handleToggle}
+        />
       </main>
     </div>
   );

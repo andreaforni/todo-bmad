@@ -9,10 +9,11 @@ export interface TodoItemHandle {
 
 interface TodoItemProps {
   todo: Todo;
+  onToggle?: () => void;
 }
 
 export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
-  ({ todo }, ref) => {
+  ({ todo, onToggle }, ref) => {
     const [rowError, setRowError] = useState<string | null>(null);
     const [retryFn, setRetryFn] = useState<(() => void) | undefined>(undefined);
     const [isVisible, setIsVisible] = useState(false);
@@ -30,8 +31,8 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
     }));
 
     const descClass = todo.completed
-      ? "text-base text-gray-400 line-through leading-relaxed"
-      : "text-base text-gray-900 leading-relaxed";
+      ? "text-base text-gray-400 line-through leading-relaxed transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none"
+      : "text-base text-gray-900 leading-relaxed transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none";
 
     const formattedDate = new Date(todo.createdAt).toLocaleDateString(
       undefined,
@@ -50,7 +51,8 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
       >
         <Checkbox.Root
           checked={todo.completed}
-          className="mt-0.5 w-5 h-5 rounded-full border-2 border-gray-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 shrink-0 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+          onCheckedChange={() => onToggle?.()}
+          className="mt-0.5 w-5 h-5 rounded-full border-2 border-gray-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 shrink-0 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none"
           aria-label={`Mark "${todo.description}" as ${todo.completed ? "incomplete" : "complete"}`}
         >
           <Checkbox.Indicator className="flex items-center justify-center text-white">
