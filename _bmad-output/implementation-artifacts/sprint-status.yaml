@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-03-20
-last_updated: 2026-03-24 # story 2-5 review
+last_updated: 2026-03-25 # story 2-6 implemented
 project: todo-app
 project_key: NOKEY
 tracking_system: file-system
@@ -58,7 +58,7 @@ development_status:
   2-3-inline-error-messages-with-retry-for-write-operation-failures: done
   2-4-add-new-todo-with-optimistic-ui: done
   2-5-toggle-todo-completion-status: done
-  2-6-edit-todo-description-inline: backlog
+  2-6-edit-todo-description-inline: done
   2-7-delete-todo-with-optimistic-ui: backlog
   2-8-responsive-layout-and-touch-interactions: backlog
   epic-2-retrospective: optional

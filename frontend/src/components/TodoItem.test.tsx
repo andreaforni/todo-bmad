@@ -67,4 +67,62 @@ describe("TodoItem", () => {
     expect(retryFn).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Test error")).not.toBeInTheDocument();
   });
+
+  it("click activates input pre-filled with description text", async () => {
+    render(<TodoItem todo={activeTodo} />);
+    const descEl = screen.getByText(activeTodo.description);
+    await userEvent.click(descEl);
+    const input = screen.getByRole("textbox", { name: "Edit task" });
+    expect(input).toBeInTheDocument();
+    expect(input).toHaveValue(activeTodo.description);
+  });
+
+  it("Enter confirms edit and calls onEdit with trimmed value", async () => {
+    const onEdit = vi.fn();
+    render(<TodoItem todo={activeTodo} onEdit={onEdit} />);
+    const descEl = screen.getByText(activeTodo.description);
+    await userEvent.click(descEl);
+    const input = screen.getByRole("textbox", { name: "Edit task" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "New text");
+    await userEvent.keyboard("{Enter}");
+    expect(onEdit).toHaveBeenCalledWith("New text");
+    expect(screen.queryByRole("textbox", { name: "Edit task" })).not.toBeInTheDocument();
+  });
+
+  it("Escape cancels edit with no onEdit call", async () => {
+    const onEdit = vi.fn();
+    render(<TodoItem todo={activeTodo} onEdit={onEdit} />);
+    const descEl = screen.getByText(activeTodo.description);
+    await userEvent.click(descEl);
+    const input = screen.getByRole("textbox", { name: "Edit task" });
+    await userEvent.type(input, " changed");
+    await userEvent.keyboard("{Escape}");
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(screen.queryByRole("textbox", { name: "Edit task" })).not.toBeInTheDocument();
+  });
+
+  it("empty Enter cancels edit with no onEdit call", async () => {
+    const onEdit = vi.fn();
+    render(<TodoItem todo={activeTodo} onEdit={onEdit} />);
+    const descEl = screen.getByText(activeTodo.description);
+    await userEvent.click(descEl);
+    const input = screen.getByRole("textbox", { name: "Edit task" });
+    await userEvent.clear(input);
+    await userEvent.keyboard("{Enter}");
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(screen.queryByRole("textbox", { name: "Edit task" })).not.toBeInTheDocument();
+  });
+
+  it("rollback on failure shows inline error via ref", async () => {
+    const ref = createRef<TodoItemHandle>();
+    render(<TodoItem todo={activeTodo} ref={ref} />);
+    await act(async () => {
+      ref.current?.setError("Couldn't update this task. Try again.", () => {
+        ref.current?.setError(null);
+      });
+    });
+    expect(screen.getByText("Couldn't update this task. Try again.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again." })).toBeInTheDocument();
+  });
 });

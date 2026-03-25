@@ -44,6 +44,27 @@ export function TodoPage() {
     [updateMutation],
   );
 
+  const handleEdit = useCallback(
+    (id: string, newDescription: string) => {
+      updateMutation.mutate(
+        { id, description: newDescription },
+        {
+          onError: () => {
+            todoListRef.current?.setItemError(
+              id,
+              "Couldn't update this task. Try again.",
+              () => {
+                todoListRef.current?.setItemError(id, null);
+                handleEdit(id, newDescription);
+              },
+            );
+          },
+        },
+      );
+    },
+    [updateMutation],
+  );
+
   const addError = addMutation.isError
     ? "Couldn't add your task. Try again."
     : null;
@@ -67,6 +88,7 @@ export function TodoPage() {
           isLoading={isLoading}
           ref={todoListRef}
           onToggle={handleToggle}
+          onEdit={handleEdit}
         />
       </main>
     </div>

@@ -10,13 +10,16 @@ export interface TodoItemHandle {
 interface TodoItemProps {
   todo: Todo;
   onToggle?: () => void;
+  onEdit?: (newDescription: string) => void;
 }
 
 export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
-  ({ todo, onToggle }, ref) => {
+  ({ todo, onToggle, onEdit }, ref) => {
     const [rowError, setRowError] = useState<string | null>(null);
     const [retryFn, setRetryFn] = useState<(() => void) | undefined>(undefined);
     const [isVisible, setIsVisible] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editValue, setEditValue] = useState(todo.description);
 
     useEffect(() => {
       const frame = requestAnimationFrame(() => setIsVisible(true));
@@ -31,8 +34,35 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
     }));
 
     const descClass = todo.completed
-      ? "text-base text-gray-400 line-through leading-relaxed transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none"
-      : "text-base text-gray-900 leading-relaxed transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none";
+      ? "text-base text-gray-400 line-through leading-relaxed cursor-text rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none"
+      : "text-base text-gray-900 leading-relaxed cursor-text rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none";
+
+    const handleStartEdit = () => {
+      setEditValue(todo.description);
+      setIsEditing(true);
+    };
+
+    const handleEditKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") {
+        if (editValue.trim() === "") {
+          setIsEditing(false);
+          setEditValue(todo.description);
+        } else {
+          setIsEditing(false);
+          if (editValue.trim() !== todo.description) {
+            onEdit?.(editValue.trim());
+          }
+        }
+      } else if (e.key === "Escape") {
+        setIsEditing(false);
+        setEditValue(todo.description);
+      }
+    };
+
+    const handleEditBlur = () => {
+      setIsEditing(false);
+      setEditValue(todo.description);
+    };
 
     const formattedDate = new Date(todo.createdAt).toLocaleDateString(
       undefined,
@@ -75,8 +105,35 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
         </Checkbox.Root>
 
         <div className="flex-1 min-w-0">
-          <p className={descClass}>{todo.description}</p>
-          <time dateTime={todo.createdAt} className="text-xs text-gray-400">
+          {isEditing ? (
+            <input
+              type="text"
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              onKeyDown={handleEditKeyDown}
+              onBlur={handleEditBlur}
+              aria-label="Edit task"
+              autoFocus
+              className="w-full text-base text-gray-900 leading-relaxed bg-transparent border-0 border-b-2 border-indigo-500 focus:outline-none p-0 m-0"
+            />
+          ) : (
+            <p
+              className={descClass}
+              onClick={handleStartEdit}
+              onKeyDown={(e) =>
+                (e.key === "Enter" || e.key === " ") && handleStartEdit()
+              }
+              role="button"
+              tabIndex={0}
+              aria-label={`Edit task: ${todo.description}`}
+            >
+              {todo.description}
+            </p>
+          )}
+          <time
+            dateTime={todo.createdAt}
+            className={`text-xs text-gray-400${isEditing ? " invisible" : ""}`}
+          >
             {formattedDate}
           </time>
         </div>
