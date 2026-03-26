@@ -6,14 +6,15 @@ export async function apiFetch<T>(
   path: string,
   options?: RequestInit,
 ): Promise<T> {
-  const { headers: customHeaders, ...restOptions } = options ?? {};
+  const { headers: customHeaders, body, ...restOptions } = options ?? {};
 
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       ...restOptions,
+      body,
       headers: {
-        "Content-Type": "application/json",
+        ...(body != null ? { "Content-Type": "application/json" } : {}),
         ...customHeaders,
       },
     });
