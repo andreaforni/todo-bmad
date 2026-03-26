@@ -1,6 +1,6 @@
 import { createRef } from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, act } from "@testing-library/react";
+import { render, screen, act, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TodoItem } from "./TodoItem";
 import type { TodoItemHandle } from "./TodoItem";
@@ -87,7 +87,9 @@ describe("TodoItem", () => {
     await userEvent.type(input, "New text");
     await userEvent.keyboard("{Enter}");
     expect(onEdit).toHaveBeenCalledWith("New text");
-    expect(screen.queryByRole("textbox", { name: "Edit task" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("textbox", { name: "Edit task" }),
+    ).not.toBeInTheDocument();
   });
 
   it("Escape cancels edit with no onEdit call", async () => {
@@ -99,7 +101,9 @@ describe("TodoItem", () => {
     await userEvent.type(input, " changed");
     await userEvent.keyboard("{Escape}");
     expect(onEdit).not.toHaveBeenCalled();
-    expect(screen.queryByRole("textbox", { name: "Edit task" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("textbox", { name: "Edit task" }),
+    ).not.toBeInTheDocument();
   });
 
   it("empty Enter cancels edit with no onEdit call", async () => {
@@ -111,7 +115,9 @@ describe("TodoItem", () => {
     await userEvent.clear(input);
     await userEvent.keyboard("{Enter}");
     expect(onEdit).not.toHaveBeenCalled();
-    expect(screen.queryByRole("textbox", { name: "Edit task" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("textbox", { name: "Edit task" }),
+    ).not.toBeInTheDocument();
   });
 
   it("rollback on failure shows inline error via ref", async () => {
@@ -122,7 +128,103 @@ describe("TodoItem", () => {
         ref.current?.setError(null);
       });
     });
-    expect(screen.getByText("Couldn't update this task. Try again.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Try again." })).toBeInTheDocument();
+    expect(
+      screen.getByText("Couldn't update this task. Try again."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Try again." }),
+    ).toBeInTheDocument();
+  });
+
+  it("clicking delete button calls onDelete after animation delay", async () => {
+    const onDelete = vi.fn();
+    render(<TodoItem todo={activeTodo} onDelete={onDelete} />);
+    const deleteBtn = screen.getByRole("button", {
+      name: `Delete "Buy groceries"`,
+    });
+    await userEvent.click(deleteBtn);
+    expect(onDelete).not.toHaveBeenCalled();
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
+  });
+
+  it("delete button has correct aria-label", () => {
+    render(<TodoItem todo={activeTodo} />);
+    expect(
+      screen.getByRole("button", { name: `Delete "Buy groceries"` }),
+    ).toBeInTheDocument();
+  });
+
+  it("rollback on delete failure shows inline error via setError ref", async () => {
+    const ref = createRef<TodoItemHandle>();
+    render(<TodoItem todo={activeTodo} ref={ref} />);
+    await act(async () => {
+      ref.current?.setError("Couldn't delete this task. Try again.", () => {
+        ref.current?.setError(null);
+      });
+    });
+    expect(
+      screen.getByText("Couldn't delete this task. Try again."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Try again." }),
+    ).toBeInTheDocument();
+  });
+
+  it("delete button is always visible on mobile and tablet (lg:opacity-0 restricts hiding to desktop only)", () => {
+    render(<TodoItem todo={activeTodo} />);
+    const deleteBtn = screen.getByRole("button", {
+      name: `Delete "Buy groceries"`,
+    });
+    expect(deleteBtn.className).toContain("opacity-100");
+    expect(deleteBtn.className).toContain("lg:opacity-0");
+    expect(deleteBtn.className).toContain("lg:group-hover:opacity-100");
+  });
+
+  it("delete button is hidden on desktop until hover/focus (lg:opacity-0 + lg:group-hover:opacity-100)", () => {
+    render(<TodoItem todo={activeTodo} />);
+    const deleteBtn = screen.getByRole("button", {
+      name: `Delete "Buy groceries"`,
+    });
+    expect(deleteBtn.className).toContain("lg:opacity-0");
+    expect(deleteBtn.className).toContain("lg:group-hover:opacity-100");
+    expect(deleteBtn.className).toContain("lg:focus:opacity-100");
+  });
+
+  it("double-clicking delete button only fires onDelete once", async () => {
+    const onDelete = vi.fn();
+    render(<TodoItem todo={activeTodo} onDelete={onDelete} />);
+    const deleteBtn = screen.getByRole("button", {
+      name: `Delete "Buy groceries"`,
+    });
+    await userEvent.click(deleteBtn);
+    await userEvent.click(deleteBtn);
+    await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
+  });
+
+  it("setError resets delete collapse so row is visible after rollback", async () => {
+    const ref = createRef<TodoItemHandle>();
+    const onDelete = vi.fn();
+    render(<TodoItem todo={activeTodo} onDelete={onDelete} ref={ref} />);
+    const deleteBtn = screen.getByRole("button", {
+      name: `Delete "Buy groceries"`,
+    });
+    await userEvent.click(deleteBtn);
+    const li = deleteBtn.closest("li")!;
+    expect(li.className).toContain("max-h-0");
+    await act(async () => {
+      ref.current?.setError("Couldn't delete this task. Try again.", () => {});
+    });
+    expect(li.className).toContain("max-h-40");
+    expect(li.className).not.toContain("max-h-0");
+  });
+
+  it("delete button does nothing when onDelete is not provided", async () => {
+    render(<TodoItem todo={activeTodo} />);
+    const deleteBtn = screen.getByRole("button", {
+      name: `Delete "Buy groceries"`,
+    });
+    await userEvent.click(deleteBtn);
+    const li = deleteBtn.closest("li")!;
+    expect(li.className).not.toContain("max-h-0");
   });
 });

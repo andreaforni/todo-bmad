@@ -10,6 +10,7 @@ interface TodoListProps {
   isLoading: boolean;
   onToggle?: (id: string, completed: boolean) => void;
   onEdit?: (id: string, newDescription: string) => void;
+  onDelete?: (id: string) => void;
 }
 
 export interface TodoListHandle {
@@ -21,7 +22,7 @@ export interface TodoListHandle {
 }
 
 export const TodoList = forwardRef<TodoListHandle, TodoListProps>(
-  ({ todos, isLoading, onToggle, onEdit }, ref) => {
+  ({ todos, isLoading, onToggle, onEdit, onDelete }, ref) => {
     const itemHandles = useRef<Map<string, TodoItemHandle>>(new Map());
     const itemRefCallbacks = useRef<
       Map<string, (handle: TodoItemHandle | null) => void>
@@ -82,6 +83,7 @@ export const TodoList = forwardRef<TodoListHandle, TodoListProps>(
                 ref={makeItemRef(todo.id)}
                 onToggle={() => onToggle?.(todo.id, todo.completed)}
                 onEdit={(newDesc) => onEdit?.(todo.id, newDesc)}
+                onDelete={() => onDelete?.(todo.id)}
               />
             ))}
           </ul>
@@ -105,6 +107,7 @@ export const TodoList = forwardRef<TodoListHandle, TodoListProps>(
                   ref={makeItemRef(todo.id)}
                   onToggle={() => onToggle?.(todo.id, todo.completed)}
                   onEdit={(newDesc) => onEdit?.(todo.id, newDesc)}
+                  onDelete={() => onDelete?.(todo.id)}
                 />
               ))}
             </ul>

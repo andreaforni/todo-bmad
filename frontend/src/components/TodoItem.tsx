@@ -1,4 +1,10 @@
-import { forwardRef, useState, useImperativeHandle, useEffect } from "react";
+import {
+  forwardRef,
+  useState,
+  useImperativeHandle,
+  useEffect,
+  useRef,
+} from "react";
 import * as Checkbox from "@radix-ui/react-checkbox";
 import type { Todo } from "@/types";
 import { InlineError } from "./InlineError";
@@ -11,23 +17,36 @@ interface TodoItemProps {
   todo: Todo;
   onToggle?: () => void;
   onEdit?: (newDescription: string) => void;
+  onDelete?: () => void;
 }
 
 export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
-  ({ todo, onToggle, onEdit }, ref) => {
+  ({ todo, onToggle, onEdit, onDelete }, ref) => {
     const [rowError, setRowError] = useState<string | null>(null);
     const [retryFn, setRetryFn] = useState<(() => void) | undefined>(undefined);
     const [isVisible, setIsVisible] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editValue, setEditValue] = useState(todo.description);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const deleteTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
 
     useEffect(() => {
       const frame = requestAnimationFrame(() => setIsVisible(true));
       return () => cancelAnimationFrame(frame);
     }, []);
 
+    useEffect(() => {
+      return () => {
+        if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current);
+      };
+    }, []);
+
     useImperativeHandle(ref, () => ({
       setError: (message, retry) => {
+        if (message) {
+          setIsDeleting(false);
+          if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current);
+        }
         setRowError(message);
         setRetryFn(retry ? () => retry : undefined);
       },
@@ -64,6 +83,21 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
       setEditValue(todo.description);
     };
 
+    const handleDeleteClick = () => {
+      if (isDeleting || !onDelete) return;
+      setIsDeleting(true);
+      const prefersReduced =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (prefersReduced) {
+        onDelete();
+      } else {
+        deleteTimerRef.current = setTimeout(() => {
+          onDelete();
+        }, 150);
+      }
+    };
+
     const formattedDate = new Date(todo.createdAt).toLocaleDateString(
       undefined,
       {
@@ -75,9 +109,17 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
 
     return (
       <li
-        className={`group flex flex-wrap items-start gap-3 py-3 px-4 bg-white min-h-[48px]
-        transform transition-all duration-150 ease-out motion-reduce:transition-none
-        ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
+        className={[
+          "group flex flex-wrap items-start gap-3 px-4 bg-white overflow-hidden",
+          "transform transition-all motion-reduce:transition-none",
+          isDeleting
+            ? "opacity-0 max-h-0 py-0 duration-150 ease-in"
+            : `max-h-40 py-3 duration-150 ease-out ${
+                isVisible
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-2"
+              }`,
+        ].join(" ")}
       >
         <Checkbox.Root
           checked={todo.completed}
@@ -139,8 +181,9 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
         </div>
 
         <button
-          className="text-gray-400 hover:text-red-500 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-opacity shrink-0"
+          className="text-gray-300 hover:text-red-500 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-[opacity,color] duration-100 shrink-0"
           aria-label={`Delete "${todo.description}"`}
+          onClick={handleDeleteClick}
         >
           <svg
             className="w-4 h-4"

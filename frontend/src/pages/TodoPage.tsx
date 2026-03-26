@@ -2,6 +2,7 @@ import { useRef, useCallback } from "react";
 import { useTodos } from "@/api/useTodos";
 import { useAddTodo } from "@/api/useAddTodo";
 import { useUpdateTodo } from "@/api/useUpdateTodo";
+import { useDeleteTodo } from "@/api/useDeleteTodo";
 import { AppHeader } from "@/components/AppHeader";
 import { TodoList } from "@/components/TodoList";
 import type { TodoListHandle } from "@/components/TodoList";
@@ -10,6 +11,7 @@ export function TodoPage() {
   const { data: todos = [], isLoading } = useTodos();
   const addMutation = useAddTodo();
   const updateMutation = useUpdateTodo();
+  const deleteMutation = useDeleteTodo();
   const todoListRef = useRef<TodoListHandle>(null);
 
   const handleAdd = (description: string) => {
@@ -65,6 +67,25 @@ export function TodoPage() {
     [updateMutation],
   );
 
+  const handleDelete = useCallback(
+    (id: string) => {
+      deleteMutation.mutate(id, {
+        onError: () => {
+          todoListRef.current?.setItemError(
+            id,
+            "Couldn't delete this task. Try again.",
+            () => {
+              if (!todoListRef.current) return;
+              todoListRef.current.setItemError(id, null);
+              handleDelete(id);
+            },
+          );
+        },
+      });
+    },
+    [deleteMutation],
+  );
+
   const addError = addMutation.isError
     ? "Couldn't add your task. Try again."
     : null;
@@ -89,6 +110,7 @@ export function TodoPage() {
           ref={todoListRef}
           onToggle={handleToggle}
           onEdit={handleEdit}
+          onDelete={handleDelete}
         />
       </main>
     </div>
