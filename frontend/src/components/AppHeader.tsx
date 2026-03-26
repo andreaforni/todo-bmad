@@ -21,8 +21,8 @@ export function AppHeader({
   const activeCount = todos.filter((t) => !t.completed).length;
 
   return (
-    <header className="bg-indigo-600 py-6 px-4 w-full">
-      <div className="max-w-2xl mx-auto">
+    <header className="bg-indigo-600 py-6 w-full">
+      <div className="max-w-2xl mx-auto px-4 md:px-6">
         <h1 className="text-xl font-semibold text-white">Your todos</h1>
         <p className="text-indigo-200 text-sm mt-1" aria-live="polite">
           {activeCount} active task{activeCount !== 1 ? "s" : ""}

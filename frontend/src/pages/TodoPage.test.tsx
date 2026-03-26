@@ -32,4 +32,18 @@ describe("TodoPage", () => {
     render(<TodoPage />, { wrapper: Providers });
     expect(screen.getByText(/you're all clear/i)).toBeInTheDocument();
   });
+
+  it("outer wrapper has min-h-[100dvh] and bg-gray-100", () => {
+    const { container } = render(<TodoPage />, { wrapper: Providers });
+    const outerDiv = container.firstChild as HTMLElement;
+    expect(outerDiv.className.includes("min-h-[100dvh]")).toBe(true);
+    expect(outerDiv).toHaveClass("bg-gray-100");
+  });
+
+  it("main element has px-4 and md:px-6 classes", () => {
+    render(<TodoPage />, { wrapper: Providers });
+    const main = screen.getByRole("main");
+    expect(main).toHaveClass("px-4");
+    expect(main.className.includes("md:px-6")).toBe(true);
+  });
 });

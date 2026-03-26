@@ -227,4 +227,25 @@ describe("TodoItem", () => {
     const li = deleteBtn.closest("li")!;
     expect(li.className).not.toContain("max-h-0");
   });
+
+  it("li element has py-3 class establishing 48px touch target height", () => {
+    const { container } = render(<TodoItem todo={activeTodo} />);
+    const li = container.firstChild as HTMLElement;
+    expect(li.className.includes("py-3")).toBe(true);
+  });
+
+  it("delete button has opacity-100 (always visible on mobile) and lg:opacity-0 (hidden on desktop)", () => {
+    render(<TodoItem todo={activeTodo} />);
+    const deleteBtn = screen.getByRole("button", {
+      name: `Delete "${activeTodo.description}"`,
+    });
+    expect(deleteBtn).toHaveClass("opacity-100");
+    expect(deleteBtn.className.includes("lg:opacity-0")).toBe(true);
+  });
+
+  it("li element has motion-reduce:transition-none class", () => {
+    const { container } = render(<TodoItem todo={activeTodo} />);
+    const li = container.firstChild as HTMLElement;
+    expect(li.className.includes("motion-reduce:transition-none")).toBe(true);
+  });
 });

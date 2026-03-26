@@ -9,7 +9,7 @@ interface TodoListProps {
   todos: Todo[];
   isLoading: boolean;
   onToggle?: (id: string, completed: boolean) => void;
-  onEdit?: (id: string, newDescription: string) => void;
+  onEdit?: (id: string, description: string) => void;
   onDelete?: (id: string) => void;
 }
 
@@ -82,7 +82,7 @@ export const TodoList = forwardRef<TodoListHandle, TodoListProps>(
                 todo={todo}
                 ref={makeItemRef(todo.id)}
                 onToggle={() => onToggle?.(todo.id, todo.completed)}
-                onEdit={(newDesc) => onEdit?.(todo.id, newDesc)}
+                onEdit={(desc) => onEdit?.(todo.id, desc)}
                 onDelete={() => onDelete?.(todo.id)}
               />
             ))}
@@ -106,7 +106,7 @@ export const TodoList = forwardRef<TodoListHandle, TodoListProps>(
                   todo={todo}
                   ref={makeItemRef(todo.id)}
                   onToggle={() => onToggle?.(todo.id, todo.completed)}
-                  onEdit={(newDesc) => onEdit?.(todo.id, newDesc)}
+                  onEdit={(desc) => onEdit?.(todo.id, desc)}
                   onDelete={() => onDelete?.(todo.id)}
                 />
               ))}

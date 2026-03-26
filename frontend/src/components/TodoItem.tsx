@@ -28,7 +28,7 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
     const [isEditing, setIsEditing] = useState(false);
     const [editValue, setEditValue] = useState(todo.description);
     const [isDeleting, setIsDeleting] = useState(false);
-    const deleteTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
+    const deleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
       const frame = requestAnimationFrame(() => setIsVisible(true));
@@ -85,6 +85,10 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
 
     const handleDeleteClick = () => {
       if (isDeleting || !onDelete) return;
+      if (isEditing) {
+        setIsEditing(false);
+        setEditValue(todo.description);
+      }
       setIsDeleting(true);
       const prefersReduced =
         typeof window.matchMedia === "function" &&
@@ -181,7 +185,7 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
         </div>
 
         <button
-          className="text-gray-300 hover:text-red-500 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-[opacity,color] duration-100 shrink-0"
+          className="text-gray-300 hover:text-red-500 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-[opacity,color] duration-100 motion-reduce:transition-none shrink-0"
           aria-label={`Delete "${todo.description}"`}
           onClick={handleDeleteClick}
         >

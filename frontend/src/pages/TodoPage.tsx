@@ -11,6 +11,7 @@ export function TodoPage() {
   const { data: todos = [], isLoading } = useTodos();
   const addMutation = useAddTodo();
   const updateMutation = useUpdateTodo();
+  const editMutation = useUpdateTodo();
   const deleteMutation = useDeleteTodo();
   const todoListRef = useRef<TodoListHandle>(null);
 
@@ -25,46 +26,26 @@ export function TodoPage() {
     }
   };
 
-  const handleToggle = useCallback(
-    (id: string, completed: boolean) => {
-      const newCompleted = !completed;
-      const errorMsg = newCompleted
-        ? "Couldn't mark this as done. Try again."
-        : "Couldn't mark this as incomplete. Try again.";
-      updateMutation.mutate(
-        { id, completed: newCompleted },
-        {
-          onError: () => {
-            todoListRef.current?.setItemError(id, errorMsg, () => {
-              todoListRef.current?.setItemError(id, null);
-              handleToggle(id, completed);
-            });
-          },
-        },
-      );
-    },
-    [updateMutation],
-  );
-
   const handleEdit = useCallback(
-    (id: string, newDescription: string) => {
-      updateMutation.mutate(
-        { id, description: newDescription },
+    (id: string, description: string) => {
+      editMutation.mutate(
+        { id, description },
         {
           onError: () => {
             todoListRef.current?.setItemError(
               id,
               "Couldn't update this task. Try again.",
               () => {
-                todoListRef.current?.setItemError(id, null);
-                handleEdit(id, newDescription);
+                if (!todoListRef.current) return;
+                todoListRef.current.setItemError(id, null);
+                handleEdit(id, description);
               },
             );
           },
         },
       );
     },
-    [updateMutation],
+    [editMutation],
   );
 
   const handleDelete = useCallback(
@@ -86,6 +67,28 @@ export function TodoPage() {
     [deleteMutation],
   );
 
+  const handleToggle = useCallback(
+    (id: string, completed: boolean) => {
+      if (updateMutation.isPending) return;
+      const newCompleted = !completed;
+      const errorMsg = newCompleted
+        ? "Couldn't mark this as done. Try again."
+        : "Couldn't mark this as incomplete. Try again.";
+      updateMutation.mutate(
+        { id, completed: newCompleted },
+        {
+          onError: () => {
+            todoListRef.current?.setItemError(id, errorMsg, () => {
+              todoListRef.current?.setItemError(id, null);
+              handleToggle(id, completed);
+            });
+          },
+        },
+      );
+    },
+    [updateMutation],
+  );
+
   const addError = addMutation.isError
     ? "Couldn't add your task. Try again."
     : null;
@@ -94,7 +97,7 @@ export function TodoPage() {
     : undefined;
 
   return (
-    <div className="min-h-[100dvh] bg-gray-50">
+    <div className="min-h-[100dvh] bg-gray-100">
       <AppHeader
         todos={todos}
         onAdd={handleAdd}
@@ -103,7 +106,7 @@ export function TodoPage() {
         isAddPending={addMutation.isPending}
         restoredInputValue={restoredInputValue}
       />
-      <main className="max-w-2xl mx-auto px-4 py-6">
+      <main className="max-w-2xl mx-auto px-4 md:px-6 py-6">
         <TodoList
           todos={todos}
           isLoading={isLoading}

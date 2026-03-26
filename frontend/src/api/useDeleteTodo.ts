@@ -7,8 +7,10 @@ export function useDeleteTodo() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) =>
-      apiFetch<void>(`/todos/${id}`, { method: "DELETE" }),
+    mutationFn: (id: string) => {
+      if (!id) throw new Error("Todo id is required");
+      return apiFetch<void>(`/todos/${id}`, { method: "DELETE" });
+    },
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: TODOS_QUERY_KEY });
       const previousTodos = queryClient.getQueryData<Todo[]>(TODOS_QUERY_KEY);

@@ -14,7 +14,7 @@ export async function apiFetch<T>(
       ...restOptions,
       body,
       headers: {
-        ...(body != null ? { "Content-Type": "application/json" } : {}),
+        ...(body != null && typeof body === "string" ? { "Content-Type": "application/json" } : {}),
         ...customHeaders,
       },
     });
