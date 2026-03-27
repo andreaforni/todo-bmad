@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-03-20
-last_updated: 2026-03-26 # story 2-8 review
+last_updated: 2026-03-26 # story 3-1 review
 project: todo-app
 project_key: NOKEY
 tracking_system: file-system
@@ -64,8 +64,8 @@ development_status:
   epic-2-retrospective: optional
 
   # Epic 3: Browser Compatibility & Load Error Handling
-  epic-3: backlog
-  3-1-initial-load-error-and-unsupported-browser-warning: backlog
+  epic-3: done
+  3-1-initial-load-error-and-unsupported-browser-warning: done
   epic-3-retrospective: optional
 
   # Epic 4: End-to-End Quality Verification

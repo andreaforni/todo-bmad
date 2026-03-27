@@ -4,11 +4,12 @@ import { useAddTodo } from "@/api/useAddTodo";
 import { useUpdateTodo } from "@/api/useUpdateTodo";
 import { useDeleteTodo } from "@/api/useDeleteTodo";
 import { AppHeader } from "@/components/AppHeader";
+import { InlineError } from "@/components/InlineError";
 import { TodoList } from "@/components/TodoList";
 import type { TodoListHandle } from "@/components/TodoList";
 
 export function TodoPage() {
-  const { data: todos = [], isLoading } = useTodos();
+  const { data: todos = [], isLoading, isError, isFetching, refetch } = useTodos();
   const addMutation = useAddTodo();
   const updateMutation = useUpdateTodo();
   const editMutation = useUpdateTodo();
@@ -107,6 +108,12 @@ export function TodoPage() {
         restoredInputValue={restoredInputValue}
       />
       <main className="max-w-2xl mx-auto px-4 md:px-6 py-6">
+        {isError && !isFetching && todos.length === 0 && (
+          <InlineError
+            message="Couldn't load your tasks. Check your connection and try again."
+            onRetry={refetch}
+          />
+        )}
         <TodoList
           todos={todos}
           isLoading={isLoading}
