@@ -9,12 +9,23 @@ import { TodoList } from "@/components/TodoList";
 import type { TodoListHandle } from "@/components/TodoList";
 
 export function TodoPage() {
-  const { data: todos = [], isLoading, isError, isFetching, refetch } = useTodos();
+  const {
+    data: todos = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useTodos();
   const addMutation = useAddTodo();
   const updateMutation = useUpdateTodo();
   const editMutation = useUpdateTodo();
   const deleteMutation = useDeleteTodo();
   const todoListRef = useRef<TodoListHandle>(null);
+  // Tracks pending deferred-error timers per item to prevent duplicate callbacks
+  // on rapid repeat actions (e.g. double-click delete). Keys: "delete:{id}", "toggle:{id}"
+  const pendingTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>(
+    {},
+  );
 
   const handleAdd = (description: string) => {
     addMutation.reset();
@@ -53,15 +64,25 @@ export function TodoPage() {
     (id: string) => {
       deleteMutation.mutate(id, {
         onError: () => {
-          todoListRef.current?.setItemError(
-            id,
-            "Couldn't delete this task. Try again.",
-            () => {
-              if (!todoListRef.current) return;
-              todoListRef.current.setItemError(id, null);
-              handleDelete(id);
-            },
-          );
+          // Defer to after React commits the rollback render: the optimistic
+          // delete removes the TodoItem from the DOM (unmounting it and its
+          // handle from itemHandles). setItemError must fire AFTER the rollback
+          // remount so the id is available again in itemHandles.
+          // clearTimeout prevents duplicate callbacks on rapid repeat clicks.
+          const timerKey = `delete:${id}`;
+          clearTimeout(pendingTimers.current[timerKey]);
+          pendingTimers.current[timerKey] = setTimeout(() => {
+            delete pendingTimers.current[timerKey];
+            todoListRef.current?.setItemError(
+              id,
+              "Couldn't delete this task. Try again.",
+              () => {
+                if (!todoListRef.current) return;
+                todoListRef.current.setItemError(id, null);
+                handleDelete(id);
+              },
+            );
+          }, 0);
         },
       });
     },
@@ -79,10 +100,21 @@ export function TodoPage() {
         { id, completed: newCompleted },
         {
           onError: () => {
-            todoListRef.current?.setItemError(id, errorMsg, () => {
-              todoListRef.current?.setItemError(id, null);
-              handleToggle(id, completed);
-            });
+            // Defer to after React commits the rollback render: the optimistic
+            // update moves the TodoItem between sections (active ↔ completed),
+            // causing it to unmount and remount. setItemError must fire AFTER
+            // the remount so it lands on the newly-mounted active-section handle.
+            // clearTimeout prevents duplicate callbacks on rapid repeat clicks.
+            const timerKey = `toggle:${id}`;
+            clearTimeout(pendingTimers.current[timerKey]);
+            pendingTimers.current[timerKey] = setTimeout(() => {
+              delete pendingTimers.current[timerKey];
+              todoListRef.current?.setItemError(id, errorMsg, () => {
+                if (!todoListRef.current) return;
+                todoListRef.current.setItemError(id, null);
+                handleToggle(id, completed);
+              });
+            }, 0);
           },
         },
       );

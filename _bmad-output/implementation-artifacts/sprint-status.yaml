@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-03-20
-last_updated: 2026-03-27 # story 4-1 complete, ready for review
+last_updated: 2026-03-31 # story 4-2 review follow-ups
 project: todo-app
 project_key: NOKEY
 tracking_system: file-system
@@ -71,6 +71,6 @@ development_status:
   # Epic 4: End-to-End Quality Verification
   epic-4: in-progress
   4-1-core-crud-and-data-persistence-e2e-tests: done
-  4-2-error-recovery-and-resilience-e2e-tests: backlog
+  4-2-error-recovery-and-resilience-e2e-tests: done
   4-3-mobile-responsive-and-accessibility-e2e-tests: backlog
   epic-4-retrospective: optional
