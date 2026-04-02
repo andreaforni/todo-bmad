@@ -128,26 +128,35 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
         <Checkbox.Root
           checked={todo.completed}
           onCheckedChange={() => onToggle?.()}
-          className="mt-0.5 w-5 h-5 rounded-full border-2 border-gray-300 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 shrink-0 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none"
+          className="shrink-0 flex items-center justify-center min-w-[44px] min-h-[44px] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 rounded transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none"
+          style={{ minWidth: 44, minHeight: 44 }}
           aria-label={`Mark "${todo.description}" as ${todo.completed ? "incomplete" : "complete"}`}
         >
-          <Checkbox.Indicator className="flex items-center justify-center text-white">
-            <svg
-              className="w-3 h-3"
-              viewBox="0 0 12 12"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M2 6l3 3 5-5"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Checkbox.Indicator>
+          <span
+            className={`w-5 h-5 rounded-full border-2 flex items-center justify-center pointer-events-none shrink-0 ${
+              todo.completed
+                ? "bg-indigo-600 border-indigo-600"
+                : "border-gray-300"
+            }`}
+          >
+            <Checkbox.Indicator className="flex items-center justify-center text-white">
+              <svg
+                className="w-3 h-3"
+                viewBox="0 0 12 12"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2 6l3 3 5-5"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Checkbox.Indicator>
+          </span>
         </Checkbox.Root>
 
         <div className="flex-1 min-w-0">
@@ -185,7 +194,8 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
         </div>
 
         <button
-          className="text-gray-300 hover:text-red-500 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-[opacity,color] duration-100 motion-reduce:transition-none shrink-0"
+          className="shrink-0 flex items-center justify-center min-w-[44px] min-h-[44px] text-gray-300 hover:text-red-500 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-[opacity,color] duration-100 motion-reduce:transition-none"
+          style={{ minWidth: 44, minHeight: 44 }}
           aria-label={`Delete "${todo.description}"`}
           onClick={handleDeleteClick}
         >
