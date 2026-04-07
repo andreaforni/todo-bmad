@@ -17,7 +17,7 @@ export function InlineError({ message, onRetry, id }: InlineErrorProps) {
         <button
           type="button"
           onClick={onRetry}
-          className="text-indigo-600 underline underline-offset-2 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+          className="text-indigo-600 underline underline-offset-2 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1"
         >
           Try again.
         </button>

@@ -1,6 +1,6 @@
 # Story 4.3: Mobile Responsive and Accessibility E2E Tests
 
-Status: review
+Status: done
 
 ## Story
 
@@ -418,17 +418,34 @@ Claude Sonnet 4.6
   - Focus indicators: every interactive element (input, checkbox, edit trigger, delete button) has a visible focus ring.
 - ✅ Frontend components (`TodoItem.tsx`) already had `min-w-[44px] min-h-[44px]` with explicit inline style on both `Checkbox.Root` and the delete `<button>` — touch targets ≥ 44px without additional changes.
 - ✅ Full regression: 21/21 tests pass across Chromium + mobile projects. All 9 mobile story tests pass.
+- ✅ **Code review follow-up (2026-04-02):** Addressed 10 patch findings from adversarial code review:
+  - F1: Rewrote keyboard nav tests to use actual Tab/Shift+Tab keypresses (desktop) instead of DOM inspection
+  - F2: Fixed keyboard trap test selector to query all `[role="button"]` regardless of tabindex
+  - F3: Fixed focus ring detection false positives — now validates outline width/color and Tailwind ring shadow pattern
+  - F4: Replaced ad-hoc axe naming filter with full critical+serious violation check
+  - F5: Added CSS.escape for single-quote safety in attribute selectors
+  - F6: Added NaN guard to parseFloat(opacity) in touch target measurement
+  - F9: Added completed task row keyboard traversal test
+  - F10: Added InlineError retry button Tab-reachability test (via route interception)
+  - F11: Restored transition-colors on inner checkbox span for state-change animation
+  - F13: Moved focus-visible ring to Checkbox.Root element
+  - F19: Added inline edit input touch target (44px height) and focus ring tests
+  - Fixed color contrast: timestamp `text-gray-400` → `text-gray-500`, added `waitForRowAnimation` before axe scan
+  - Split tests: mobile.spec.ts (7 tests, mobile-only) + accessibility.spec.ts (6 tests, desktop)
+  - 25/25 tests pass across Chromium + mobile projects, 18/18 backend tests pass
 
 ### File List
 
-- `e2e/tests/mobile.spec.ts` — CREATED: mobile layout, axe-core a11y, keyboard nav, and focus indicator tests
+- `e2e/tests/mobile.spec.ts` — MODIFIED: mobile layout + axe-core tests (keyboard/focus tests moved to accessibility.spec.ts)
+- `e2e/tests/accessibility.spec.ts` — CREATED: keyboard navigation (Tab/Shift+Tab), focus indicators, InlineError retry, completed row traversal
 - `e2e/playwright.config.ts` — MODIFIED: added `mobile` Playwright project; added `testIgnore` to desktop projects
 - `e2e/package.json` — MODIFIED: added `@axe-core/playwright@^4.11.1` devDependency
 - `e2e/package-lock.json` — MODIFIED: updated by npm install
-- `frontend/src/components/TodoItem.tsx` — MODIFIED: added `min-w-[44px] min-h-[44px]` + inline style to Checkbox.Root and delete button for 44px touch targets
-- `frontend/src/components/AppHeader.tsx` — MODIFIED: accessibility improvements (aria-label, focus styling)
-- `frontend/src/components/EmptyState.tsx` — MODIFIED: accessibility improvements
+- `frontend/src/components/TodoItem.tsx` — MODIFIED: 44px touch targets, focus-visible ring on checkbox, transition on inner span, inline edit min-height + focus ring, timestamp contrast fix
+- `frontend/src/components/AppHeader.tsx` — MODIFIED: text contrast improvement (text-indigo-200 → text-indigo-100)
+- `frontend/src/components/EmptyState.tsx` — MODIFIED: text contrast improvement (text-gray-500 → text-gray-600)
 
 ### Change Log
 
 - 2026-04-01: Implemented Story 4.3 — mobile responsive and accessibility E2E tests. Created `e2e/tests/mobile.spec.ts` (9 tests, all ACs covered). Configured Playwright `mobile` project with iPhone 14. Installed `@axe-core/playwright`. Fixed CSS selector double-quote bug in touch target test and JSHandle `.jsonValue()` extraction. All 9 mobile tests pass, no regressions.
+- 2026-04-02: Code review follow-up — addressed 10 patch findings. Split tests into mobile.spec.ts (7 mobile-only) + accessibility.spec.ts (6 desktop keyboard/focus). Fixed: real Tab/Shift+Tab testing, keyboard trap selector, focus ring detection, axe naming filter, CSS selector injection, opacity NaN guard, completed row tab order, InlineError retry reachability, checkbox transition regression, timestamp contrast ratio. 25/25 E2E + 18/18 backend tests pass.

@@ -53,8 +53,8 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
     }));
 
     const descClass = todo.completed
-      ? "text-base text-gray-400 line-through leading-relaxed cursor-text rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none"
-      : "text-base text-gray-900 leading-relaxed cursor-text rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none";
+      ? "text-base text-gray-400 line-through leading-relaxed cursor-text rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1 transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none"
+      : "text-base text-gray-900 leading-relaxed cursor-text rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1 transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none";
 
     const handleStartEdit = () => {
       setEditValue(todo.description);
@@ -128,12 +128,11 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
         <Checkbox.Root
           checked={todo.completed}
           onCheckedChange={() => onToggle?.()}
-          className="shrink-0 flex items-center justify-center min-w-[44px] min-h-[44px] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 rounded transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none"
-          style={{ minWidth: 44, minHeight: 44 }}
+          className="shrink-0 flex items-center justify-center min-w-[44px] min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded"
           aria-label={`Mark "${todo.description}" as ${todo.completed ? "incomplete" : "complete"}`}
         >
           <span
-            className={`w-5 h-5 rounded-full border-2 flex items-center justify-center pointer-events-none shrink-0 ${
+            className={`w-5 h-5 rounded-full border-2 flex items-center justify-center pointer-events-none shrink-0 transition-colors duration-[250ms] ease-in-out motion-reduce:transition-none ${
               todo.completed
                 ? "bg-indigo-600 border-indigo-600"
                 : "border-gray-300"
@@ -169,7 +168,7 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
               onBlur={handleEditBlur}
               aria-label="Edit task"
               autoFocus
-              className="w-full text-base text-gray-900 leading-relaxed bg-transparent border-0 border-b-2 border-indigo-500 focus:outline-none p-0 m-0"
+              className="w-full min-h-[44px] text-base text-gray-900 leading-relaxed bg-transparent border-0 border-b-2 border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1 p-0 m-0"
             />
           ) : (
             <p
@@ -187,15 +186,14 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
           )}
           <time
             dateTime={todo.createdAt}
-            className={`text-xs text-gray-400${isEditing ? " invisible" : ""}`}
+            className={`text-xs text-gray-500${isEditing ? " invisible" : ""}`}
           >
             {formattedDate}
           </time>
         </div>
 
         <button
-          className="shrink-0 flex items-center justify-center min-w-[44px] min-h-[44px] text-gray-300 hover:text-red-500 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-[opacity,color] duration-100 motion-reduce:transition-none"
-          style={{ minWidth: 44, minHeight: 44 }}
+          className="shrink-0 flex items-center justify-center min-w-[44px] min-h-[44px] text-gray-300 hover:text-red-500 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 transition-[opacity,color] duration-100 motion-reduce:transition-none"
           aria-label={`Delete "${todo.description}"`}
           onClick={handleDeleteClick}
         >
