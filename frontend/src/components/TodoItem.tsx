@@ -128,6 +128,7 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
         <Checkbox.Root
           checked={todo.completed}
           onCheckedChange={() => onToggle?.()}
+          tabIndex={0}
           className="shrink-0 flex items-center justify-center min-w-[44px] min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded"
           aria-label={`Mark "${todo.description}" as ${todo.completed ? "incomplete" : "complete"}`}
         >
@@ -193,6 +194,7 @@ export const TodoItem = forwardRef<TodoItemHandle, TodoItemProps>(
         </div>
 
         <button
+          tabIndex={0}
           className="shrink-0 flex items-center justify-center min-w-[44px] min-h-[44px] text-gray-300 hover:text-red-500 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 transition-[opacity,color] duration-100 motion-reduce:transition-none"
           aria-label={`Delete "${todo.description}"`}
           onClick={handleDeleteClick}

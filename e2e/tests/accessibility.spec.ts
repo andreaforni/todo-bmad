@@ -34,6 +34,22 @@ async function expectVisibleFocusRing(locator: Locator, label: string) {
   expect(hasFocusRing, `${label} has no visible focus indicator`).toBe(true);
 }
 
+/**
+ * Cross-browser focus assertion. WebKit (macOS) reports focused button-type
+ * elements as "inactive" (not "focused") when the page window lacks OS-level
+ * activation, even though the element IS document.activeElement. Checking
+ * activeElement directly gives the correct result in all browsers.
+ */
+async function expectFocused(locator: Locator) {
+  await expect
+    .poll(
+      async () =>
+        locator.evaluate((el) => el === el.ownerDocument.activeElement),
+      { timeout: 5000 },
+    )
+    .toBe(true);
+}
+
 // ─── AC #4 — Keyboard navigation (Tab/Shift+Tab require desktop browser) ─────
 
 test.describe("Keyboard navigation", () => {
@@ -47,61 +63,61 @@ test.describe("Keyboard navigation", () => {
     await addTask(page, "First task"); // newest → top of list
 
     const input = page.getByRole("textbox", { name: "Add a task" });
-    await input.focus();
-    await expect(input).toBeFocused();
+    await input.click();
+    await expectFocused(input);
 
     // Tab → first task checkbox
     await page.keyboard.press("Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("checkbox", { name: 'Mark "First task" as complete' }),
-    ).toBeFocused();
+    );
 
     // Tab → edit trigger
     await page.keyboard.press("Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("button", { name: "Edit task: First task" }),
-    ).toBeFocused();
+    );
 
     // Tab → delete
     await page.keyboard.press("Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("button", { name: 'Delete "First task"' }),
-    ).toBeFocused();
+    );
 
     // Tab → second task checkbox
     await page.keyboard.press("Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("checkbox", { name: 'Mark "Second task" as complete' }),
-    ).toBeFocused();
+    );
 
     // Tab → second edit trigger
     await page.keyboard.press("Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("button", { name: "Edit task: Second task" }),
-    ).toBeFocused();
+    );
 
     // Tab → second delete
     await page.keyboard.press("Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("button", { name: 'Delete "Second task"' }),
-    ).toBeFocused();
+    );
 
     // Shift+Tab reversal back through second task
     await page.keyboard.press("Shift+Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("button", { name: "Edit task: Second task" }),
-    ).toBeFocused();
+    );
 
     await page.keyboard.press("Shift+Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("checkbox", { name: 'Mark "Second task" as complete' }),
-    ).toBeFocused();
+    );
 
     // Shift+Tab → back to first task delete
     await page.keyboard.press("Shift+Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("button", { name: 'Delete "First task"' }),
-    ).toBeFocused();
+    );
   });
 
   test("completed task row includes checkbox, description, and delete in tab order", async ({
@@ -129,22 +145,22 @@ test.describe("Keyboard navigation", () => {
 
     // Tab from input through completed task row
     const input = page.getByRole("textbox", { name: "Add a task" });
-    await input.focus();
+    await input.click();
 
     await page.keyboard.press("Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("checkbox", { name: 'Mark "Complete me" as incomplete' }),
-    ).toBeFocused();
+    );
 
     await page.keyboard.press("Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("button", { name: "Edit task: Complete me" }),
-    ).toBeFocused();
+    );
 
     await page.keyboard.press("Tab");
-    await expect(
+    await expectFocused(
       page.getByRole("button", { name: 'Delete "Complete me"' }),
-    ).toBeFocused();
+    );
   });
 
   test("no keyboard trap exists — all visible interactive elements are tab-reachable", async ({
@@ -205,13 +221,13 @@ test.describe("Keyboard navigation", () => {
 
     // Tab from the input to verify retry button is reachable
     const input = page.getByRole("textbox", { name: "Add a task" });
-    await input.focus();
+    await input.click();
 
     // Tab through: checkbox → edit trigger → delete → retry
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press("Tab");
     }
-    await expect(retryBtn).toBeFocused();
+    await expectFocused(retryBtn);
 
     // Clean up route intercepts
     await page.unrouteAll({ behavior: "ignoreErrors" });
@@ -231,11 +247,11 @@ test.describe("Focus indicators", () => {
 
     // Tab to TaskInput (it starts focused, but re-focus via Tab for focus-visible)
     const input = page.getByRole("textbox", { name: "Add a task" });
-    await input.focus();
+    await input.click();
     // Blur first, then Tab back to trigger focus-visible
     await page.keyboard.press("Tab"); // → checkbox
     await page.keyboard.press("Shift+Tab"); // → back to input
-    await expect(input).toBeFocused();
+    await expectFocused(input);
     await expectVisibleFocusRing(input, "TaskInput");
 
     // Tab → Checkbox
@@ -243,7 +259,7 @@ test.describe("Focus indicators", () => {
     const checkbox = page.getByRole("checkbox", {
       name: 'Mark "Focus indicator task" as complete',
     });
-    await expect(checkbox).toBeFocused();
+    await expectFocused(checkbox);
     await expectVisibleFocusRing(checkbox, "Checkbox");
 
     // Tab → Edit trigger
@@ -251,7 +267,7 @@ test.describe("Focus indicators", () => {
     const editTrigger = page.getByRole("button", {
       name: "Edit task: Focus indicator task",
     });
-    await expect(editTrigger).toBeFocused();
+    await expectFocused(editTrigger);
     await expectVisibleFocusRing(editTrigger, "Edit trigger");
 
     // Tab → Delete button
@@ -259,7 +275,7 @@ test.describe("Focus indicators", () => {
     const deleteBtn = page.getByRole("button", {
       name: 'Delete "Focus indicator task"',
     });
-    await expect(deleteBtn).toBeFocused();
+    await expectFocused(deleteBtn);
     await expectVisibleFocusRing(deleteBtn, "Delete button");
   });
 
@@ -278,7 +294,7 @@ test.describe("Focus indicators", () => {
 
     const editInput = page.getByRole("textbox", { name: "Edit task" });
     await expect(editInput).toBeVisible();
-    await expect(editInput).toBeFocused();
+    await expectFocused(editInput);
     await expectVisibleFocusRing(editInput, "Inline edit input");
   });
 });
